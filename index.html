@@ -183,6 +183,15 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
     </div>
     <div id="catList"></div>
     <button class="add-btn" id="addCategoryBtn">＋ カテゴリーを追加</button>
+    <div class="card" style="margin-top:18px;">
+      <h2>データのバックアップ</h2>
+      <div class="muted">データはこの端末の中にだけ保存されています。時々書き出してファイルで保管してください。機種変更のときは、新しい端末で読み込めば引き継げます。</div>
+      <div class="row-flex" style="margin-top:10px;">
+        <button class="btn sub fix" id="exportBtn">書き出す</button>
+        <button class="btn sub fix" id="importBtn">読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
   </section>
 
   <!-- 面談 -->
@@ -933,6 +942,37 @@ function switchView(v){
 }
 document.querySelectorAll("#tabNav button").forEach(b => {
   b.addEventListener("click", () => switchView(b.getAttribute("data-v")));
+});
+
+/* ---------- バックアップ ---------- */
+$("exportBtn").addEventListener("click", () => {
+  const data = JSON.stringify({ app:"daiko-note", version:1, exportedAt: todayStr(), state }, null, 2);
+  const blob = new Blob([data], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "daiko-note-backup-" + todayStr().replace(/-/g, "") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      const st = obj.state || obj;
+      if(!st || !Array.isArray(st.categories) || !Array.isArray(st.items)) throw new Error("bad format");
+      if(!confirm("今のデータを、バックアップの内容で上書きしますか？")){ e.target.value = ""; return; }
+      state = Object.assign(seedState(), st);
+      save();
+      renderList(); renderMeetingTab(); renderConsults(); renderPlan();
+      alert("読み込みました");
+    }catch(err){ alert("読み込めませんでした。バックアップファイルを選んでください"); }
+    e.target.value = "";
+  };
+  reader.readAsText(f);
 });
 
 /* ---------- 初期化 ---------- */
