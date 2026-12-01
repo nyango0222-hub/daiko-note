@@ -106,6 +106,7 @@ label.f{display:block; font-size:13.5px; color:var(--sub); margin:12px 0 4px;}
 .btn.danger{background:#fff; color:var(--warn); border:1.5px solid var(--warn);}
 .btn.block{width:100%; margin-top:12px;}
 .btn:active{opacity:.85;}
+.btn:disabled{opacity:.4; cursor:default;}
 .chips{display:flex; gap:7px; flex-wrap:wrap; margin:6px 0;}
 .chip{
   border:1.5px solid var(--line); background:#fff; border-radius:99px;
@@ -330,6 +331,22 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
   </div>
 </div>
 
+<!-- カテゴリー操作シート -->
+<div class="sheet" id="catSheet">
+  <div class="sheet-wrap">
+    <div class="panel">
+      <button class="close-x" data-close="catSheet">✕</button>
+      <h2 id="catSheetTitle"></h2>
+      <button class="btn sub block" id="catRenameBtn">名前を変更</button>
+      <div class="row-flex" style="margin-top:12px;">
+        <button class="btn sub" id="catUpBtn">↑ 上へ移動</button>
+        <button class="btn sub" id="catDownBtn">↓ 下へ移動</button>
+      </div>
+      <button class="btn danger block" id="catDeleteBtn">削除（項目も消えます）</button>
+    </div>
+  </div>
+</div>
+
 <!-- テキスト入力シート -->
 <div class="sheet" id="textSheet">
   <div class="sheet-wrap">
@@ -360,7 +377,10 @@ function fmtDate(s){
 }
 function addDays(s, n){ const d = parseDate(s); if(!d) return ""; d.setDate(d.getDate()+n);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function addMonths(s, n){ const d = parseDate(s); if(!d) return ""; d.setMonth(d.getMonth()+n);
+function addMonths(s, n){ const d = parseDate(s); if(!d) return "";
+  const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n);
+  const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, last));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function diffDays(a, b){ const da=parseDate(a), db=parseDate(b); if(!da||!db) return null;
   return Math.round((db-da)/86400000); }
@@ -479,12 +499,33 @@ function seedState(){
   return st;
 }
 
+// 保存データに欠けている項目があっても起動できるよう、足りない部分を初期値で補う
+function normalizeState(st){
+  const fresh = seedState();
+  if(!st || typeof st !== "object") return fresh;
+  const s = Object.assign(fresh, st);
+  ["categories","items","consults","reflections","meetings"].forEach(k => { if(!Array.isArray(s[k])) s[k] = []; });
+  s.prep = Object.assign({ did:"", issue:"", challenge:"", ask:"" }, (st.prep && typeof st.prep === "object") ? st.prep : {});
+  const seedPlan = seedState().plan;
+  if(!s.plan || typeof s.plan !== "object") s.plan = {};
+  for(const ph of SEED_PLAN){ if(!Array.isArray(s.plan[ph.key])) s.plan[ph.key] = seedPlan[ph.key]; }
+  s.items.forEach(i => { if(!Array.isArray(i.records)) i.records = []; });
+  s.meetings.forEach(m => { if(!Array.isArray(m.goals)) m.goals = []; });
+  if(!["all","todo","done"].includes(s.filter)) s.filter = "all";
+  return s;
+}
 let state;
 try{
   const raw = localStorage.getItem(LS_KEY);
-  state = raw ? JSON.parse(raw) : seedState();
+  state = raw ? normalizeState(JSON.parse(raw)) : seedState();
 }catch(e){ state = seedState(); }
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+let saveWarned = false;
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){
+    if(!saveWarned){ saveWarned = true; alert("この端末に保存できませんでした。プライベートブラウズになっていないか確認してください"); }
+  }
+}
 
 const $ = id => document.getElementById(id);
 function catItems(cid){ return state.items.filter(i => i.catId === cid); }
@@ -512,7 +553,7 @@ function renderBanner(){
   if(left < 0){
     el.innerHTML = '<div class="banner">🤝 面談日（' + esc(fmtDate(state.nextMeetingDate)) + '）を過ぎています。面談の記録を残しましょう</div>';
   } else if(left <= 7){
-    el.innerHTML = '<div class="banner">🤝 <b>面談まであと' + left + '日</b>（' + esc(fmtDate(state.nextMeetingDate)) + '）。「面談」タブで準備メモを書いておきましょう</div>';
+    el.innerHTML = '<div class="banner">🤝 <b>' + (left === 0 ? '今日は面談の日です' : '面談まであと' + left + '日') + '</b>（' + esc(fmtDate(state.nextMeetingDate)) + '）。「面談」タブで準備メモを書いておきましょう</div>';
   } else { el.innerHTML = ""; }
 }
 
@@ -522,7 +563,7 @@ function renderHomeGoals(){
   if(!m || !m.goals || !m.goals.length){ el.innerHTML = ""; return; }
   let h = '<div class="card"><h2>🎯 次の面談までの目標</h2><div class="muted">' + esc(fmtDate(m.date)) + 'の面談で決めた目標</div>';
   for(const g of m.goals){
-    h += '<div class="goal"><input type="checkbox" data-goal="' + g.id + '"' + (g.done ? " checked" : "") + '><div class="' + (g.done ? "done-txt" : "") + '">' + esc(g.text) + '</div></div>';
+    h += '<div class="goal"><input type="checkbox" data-goal="' + esc(g.id) + '"' + (g.done ? " checked" : "") + '><div class="' + (g.done ? "done-txt" : "") + '">' + esc(g.text) + '</div></div>';
   }
   h += '</div>';
   el.innerHTML = h;
@@ -548,19 +589,19 @@ function renderList(){
       state.filter === "all" ? true : state.filter === "done" ? i.done : !i.done);
     h += '<div class="cat-head"><h2>' + esc(cat.name) + '</h2>'
       + '<span class="cnt">覚えた ' + done + '/' + items.length + '</span>'
-      + '<button class="icon-btn" data-cat-menu="' + cat.id + '">⋯</button></div>'
+      + '<button class="icon-btn" data-cat-menu="' + esc(cat.id) + '">⋯</button></div>'
       + '<div class="mini-bar"><i style="width:' + (items.length ? done/items.length*100 : 0) + '%"></i></div>';
     if(!visible.length) h += '<div class="empty">表示する項目がありません</div>';
     for(const it of visible){
       h += '<div class="item' + (it.done ? " done-item" : "") + '">'
-        + '<input type="checkbox" data-item-check="' + it.id + '"' + (it.done ? " checked" : "") + '>'
-        + '<div class="body" data-item-open="' + it.id + '"><div class="txt">' + esc(it.text) + '</div>'
+        + '<input type="checkbox" data-item-check="' + esc(it.id) + '"' + (it.done ? " checked" : "") + '>'
+        + '<div class="body" data-item-open="' + esc(it.id) + '"><div class="txt">' + esc(it.text) + '</div>'
         + '<div class="meta">'
         + (it.done && it.doneDate ? "覚えた：" + esc(fmtDate(it.doneDate)) + "　" : "")
         + (it.records.length ? '<span class="rec">記録 ' + it.records.length + '件</span>' : "記録なし")
         + '</div></div></div>';
     }
-    h += '<button class="add-btn" data-add-item="' + cat.id + '">＋ 項目を追加</button>';
+    h += '<button class="add-btn" data-add-item="' + esc(cat.id) + '">＋ 項目を追加</button>';
   });
   wrap.innerHTML = h;
   wrap.querySelectorAll("input[data-item-check]").forEach(cb => {
@@ -586,27 +627,40 @@ function renderList(){
   });
 }
 
+let currentCatId = null;
 function categoryMenu(cid){
   const cat = state.categories.find(c => c.id === cid);
   if(!cat) return;
+  currentCatId = cid;
   const idx = state.categories.indexOf(cat);
-  const choice = prompt("カテゴリー「" + cat.name + "」の操作を選んでください\n1：名前を変更\n2：上へ移動\n3：下へ移動\n4：削除（項目も消えます）", "");
-  if(choice === "1"){
-    openTextSheet("カテゴリー名を変更", cat.name, text => {
-      if(text.trim()){ cat.name = text.trim(); save(); renderList(); }
-    });
-  } else if(choice === "2" && idx > 0){
-    state.categories.splice(idx,1); state.categories.splice(idx-1,0,cat); save(); renderList();
-  } else if(choice === "3" && idx < state.categories.length-1){
-    state.categories.splice(idx,1); state.categories.splice(idx+1,0,cat); save(); renderList();
-  } else if(choice === "4"){
-    if(confirm("カテゴリー「" + cat.name + "」と、その項目をすべて削除しますか？")){
-      state.categories = state.categories.filter(c => c.id !== cid);
-      state.items = state.items.filter(i => i.catId !== cid);
-      save(); renderList();
-    }
-  }
+  $("catSheetTitle").textContent = "カテゴリー「" + cat.name + "」";
+  $("catUpBtn").disabled = idx === 0;
+  $("catDownBtn").disabled = idx === state.categories.length - 1;
+  openSheet("catSheet");
 }
+function moveCat(dir){
+  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
+  const idx = state.categories.indexOf(cat), j = idx + dir;
+  if(j < 0 || j >= state.categories.length) return;
+  state.categories.splice(idx, 1); state.categories.splice(j, 0, cat);
+  save(); renderList(); categoryMenu(cat.id);
+}
+$("catRenameBtn").addEventListener("click", () => {
+  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
+  closeSheet("catSheet");
+  openTextSheet("カテゴリー名を変更", cat.name, text => {
+    if(text.trim()){ cat.name = text.trim(); save(); renderList(); }
+  });
+});
+$("catUpBtn").addEventListener("click", () => moveCat(-1));
+$("catDownBtn").addEventListener("click", () => moveCat(1));
+$("catDeleteBtn").addEventListener("click", () => {
+  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
+  if(!confirm("カテゴリー「" + cat.name + "」と、その項目をすべて削除しますか？")) return;
+  state.categories = state.categories.filter(c => c.id !== cat.id);
+  state.items = state.items.filter(i => i.catId !== cat.id);
+  save(); closeSheet("catSheet"); renderList();
+});
 
 /* ---------- 項目シート ---------- */
 function openSheet(id){ $(id).classList.add("open"); }
@@ -637,7 +691,7 @@ function renderItemSheet(){
     '<div class="record"><div class="r-head">'
     + (r.tag ? '<span class="tag-badge" data-tag="' + esc(r.tag) + '">' + esc(r.tag) + '</span>' : "")
     + esc(fmtDate(r.date))
-    + '<button class="icon-btn r-del" data-rec-del="' + r.id + '">削除</button></div>'
+    + '<button class="icon-btn r-del" data-rec-del="' + esc(r.id) + '">削除</button></div>'
     + '<div class="r-txt">' + esc(r.text) + '</div></div>'
   ).join("") : '<div class="empty">まだ記録がありません</div>';
   $("recordList").querySelectorAll("[data-rec-del]").forEach(b => {
@@ -742,7 +796,7 @@ function renderMeetingTab(){
   $("meetingList").innerHTML = list.length ? list.map(m => {
     const gTotal = (m.goals || []).length;
     const gDone = (m.goals || []).filter(g => g.done).length;
-    return '<div class="card meeting-card" data-meeting="' + m.id + '"><h2>' + esc(fmtDate(m.date)) + 'の面談</h2>'
+    return '<div class="card meeting-card" data-meeting="' + esc(m.id) + '"><h2>' + esc(fmtDate(m.date)) + 'の面談</h2>'
       + '<div class="muted">次の面談までの目標：' + gDone + '/' + gTotal + ' 達成</div>'
       + (m.good ? '<div style="margin-top:6px;"><b>良かった点：</b>' + esc(m.good) + '</div>' : "")
       + (m.expect ? '<div style="margin-top:4px;"><b>期待・課題：</b>' + esc(m.expect) + '</div>' : "")
@@ -761,8 +815,8 @@ $("saveNextMeetingBtn").addEventListener("click", () => {
 });
 
 let editingMeetingId = null;
-function goalRowHtml(text){
-  return '<div class="row-flex" style="margin-bottom:6px;"><input type="text" class="m-goal-input" value="' + esc(text || "") + '" placeholder="目標を入力"><button class="btn danger fix m-goal-del" style="padding:9px 12px;">削除</button></div>';
+function goalRowHtml(text, id){
+  return '<div class="row-flex" style="margin-bottom:6px;"><input type="text" class="m-goal-input" data-gid="' + esc(id || "") + '" value="' + esc(text || "") + '" placeholder="目標を入力"><button class="btn danger fix m-goal-del" style="padding:9px 12px;">削除</button></div>';
 }
 function bindGoalButtons(){
   $("mGoals").querySelectorAll(".m-goal-del").forEach(b => {
@@ -783,7 +837,7 @@ function openMeeting(id){
   $("mPromise").value = m ? (m.promise || "") : "";
   $("mPrivate").value = m ? (m.privateMemo || "") : "";
   $("mNextDate").value = m ? (m.nextDate || "") : addMonths($("mDate").value, 2);
-  $("mGoals").innerHTML = (m && m.goals && m.goals.length ? m.goals : [{ text:"" }]).map(g => goalRowHtml(g.text)).join("");
+  $("mGoals").innerHTML = (m && m.goals && m.goals.length ? m.goals : [{ text:"" }]).map(g => goalRowHtml(g.text, g.id)).join("");
   bindGoalButtons();
   $("deleteMeetingBtn").classList.toggle("hidden", !m);
   openSheet("meetingSheet");
@@ -797,10 +851,11 @@ $("saveMeetingBtn").addEventListener("click", () => {
   const old = editingMeetingId ? state.meetings.find(x => x.id === editingMeetingId) : null;
   const oldGoals = old ? (old.goals || []) : [];
   const goals = [...$("mGoals").querySelectorAll(".m-goal-input")]
-    .map(inp => inp.value.trim()).filter(Boolean)
-    .map(t => {
-      const prev = oldGoals.find(g => g.text === t);
-      return { id: prev ? prev.id : uid(), text: t, done: prev ? prev.done : false };
+    .map(inp => ({ gid: inp.getAttribute("data-gid") || "", text: inp.value.trim() }))
+    .filter(x => x.text)
+    .map(x => {
+      const prev = oldGoals.find(g => g.id === x.gid);
+      return { id: prev ? prev.id : uid(), text: x.text, done: prev ? prev.done : false };
     });
   const rec = {
     id: old ? old.id : uid(), date,
@@ -811,7 +866,8 @@ $("saveMeetingBtn").addEventListener("click", () => {
   };
   if(old){ state.meetings = state.meetings.map(x => x.id === old.id ? rec : x); }
   else state.meetings.push(rec);
-  if(rec.nextDate) state.nextMeetingDate = rec.nextDate;
+  const newest = latestMeeting();
+  if(rec.nextDate && newest && newest.id === rec.id) state.nextMeetingDate = rec.nextDate;
   save(); closeSheet("meetingSheet"); renderMeetingTab(); renderList();
 });
 $("deleteMeetingBtn").addEventListener("click", () => {
@@ -862,10 +918,10 @@ $("openSummaryBtn").addEventListener("click", () => {
 function renderConsults(){
   const list = state.consults;
   $("consultList").innerHTML = list.length ? list.map(c =>
-    '<div class="list-row"><input type="checkbox" data-consult="' + c.id + '"' + (c.done ? " checked" : "") + '>'
+    '<div class="list-row"><input type="checkbox" data-consult="' + esc(c.id) + '"' + (c.done ? " checked" : "") + '>'
     + '<div class="grow ' + (c.done ? "done-txt" : "") + '">' + esc(c.text)
     + '<div class="date-line">' + esc(fmtDate(c.created)) + 'に追加' + (c.done && c.doneDate ? "／相談済み：" + esc(fmtDate(c.doneDate)) : "") + '</div></div>'
-    + '<button class="icon-btn" data-consult-del="' + c.id + '">削除</button></div>'
+    + '<button class="icon-btn" data-consult-del="' + esc(c.id) + '">削除</button></div>'
   ).join("") : '<div class="empty">まだメモがありません</div>';
   $("consultList").querySelectorAll("input[data-consult]").forEach(cb => {
     cb.addEventListener("change", () => {
@@ -896,7 +952,8 @@ function renderPlan(){
   const dc = $("dayCount");
   if(state.startDate){
     const n = diffDays(state.startDate, todayStr());
-    dc.innerHTML = "今日は <b>着任" + (n === null ? "―" : (n + 1)) + "日目</b>です";
+    if(n !== null && n < 0) dc.innerHTML = "着任まで <b>あと" + (-n) + "日</b>です";
+    else dc.innerHTML = "今日は <b>着任" + (n === null ? "―" : (n + 1)) + "日目</b>です";
   } else dc.textContent = "着任日を設定すると、30・60・90日の目安日が表示されます";
   let h = "";
   for(const ph of SEED_PLAN){
@@ -907,9 +964,9 @@ function renderPlan(){
       + '<h2 style="margin-top:2px;">' + (target ? "目安：" + esc(fmtDate(target)) + "まで" : "着任日を設定すると目安日が出ます")
       + ' <span class="muted">' + d + '/' + items.length + '</span></h2>';
     items.forEach((it, idx) => {
-      h += '<div class="list-row"><input type="checkbox" data-plan="' + ph.key + ":" + it.id + '"' + (it.done ? " checked" : "") + '>'
+      h += '<div class="list-row"><input type="checkbox" data-plan="' + esc(ph.key + ":" + it.id) + '"' + (it.done ? " checked" : "") + '>'
         + '<div class="grow"><div class="' + (it.done ? "done-txt" : "") + '">' + esc(it.text) + '</div>'
-        + '<textarea class="memo-small" data-plan-memo="' + ph.key + ":" + it.id + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea></div></div>';
+        + '<textarea class="memo-small" data-plan-memo="' + esc(ph.key + ":" + it.id) + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea></div></div>';
     });
     h += '</div>';
   }
@@ -922,7 +979,7 @@ function renderPlan(){
     });
   });
   $("planList").querySelectorAll("textarea[data-plan-memo]").forEach(ta => {
-    ta.addEventListener("change", () => {
+    ta.addEventListener("input", () => {
       const [key, id] = ta.getAttribute("data-plan-memo").split(":");
       const it = (state.plan[key] || []).find(x => x.id === id);
       if(it){ it.memo = ta.value; save(); }
@@ -965,7 +1022,7 @@ $("importFile").addEventListener("change", e => {
       const st = obj.state || obj;
       if(!st || !Array.isArray(st.categories) || !Array.isArray(st.items)) throw new Error("bad format");
       if(!confirm("今のデータを、バックアップの内容で上書きしますか？")){ e.target.value = ""; return; }
-      state = Object.assign(seedState(), st);
+      state = normalizeState(st);
       save();
       renderList(); renderMeetingTab(); renderConsults(); renderPlan();
       alert("読み込みました");
