@@ -226,24 +226,6 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
     </div>
   </section>
 
-  <!-- 振り返り -->
-  <section class="view" id="view-reflect">
-    <div class="card">
-      <h2 id="reflectFormTitle">今日の振り返り</h2>
-      <label class="f">日付</label>
-      <input type="date" id="refDate">
-      <label class="f">できたこと</label>
-      <textarea id="refDone"></textarea>
-      <label class="f">迷ったこと・困ったこと</label>
-      <textarea id="refWorried"></textarea>
-      <label class="f">次にやること</label>
-      <textarea id="refNext"></textarea>
-      <button class="btn block" id="saveReflectBtn">保存する</button>
-      <button class="btn sub block hidden" id="cancelReflectEditBtn">編集をやめる</button>
-    </div>
-    <div id="reflectList"></div>
-  </section>
-
   <!-- 育成計画 -->
   <section class="view" id="view-plan">
     <div class="card">
@@ -262,7 +244,6 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
   <button data-v="list" class="on"><span class="ic">📋</span>リスト</button>
   <button data-v="meeting"><span class="ic">🤝</span>面談</button>
   <button data-v="consult"><span class="ic">💬</span>相談</button>
-  <button data-v="reflect"><span class="ic">📝</span>振り返り</button>
   <button data-v="plan"><span class="ic">🌱</span>育成計画</button>
 </nav>
 
@@ -900,56 +881,6 @@ function addConsult(){
 $("addConsultBtn").addEventListener("click", addConsult);
 $("consultInput").addEventListener("keydown", e => { if(e.key === "Enter") addConsult(); });
 
-/* ---------- 振り返り ---------- */
-let editingReflectId = null;
-function renderReflects(){
-  const list = [...state.reflections].sort((a,b) => a.date < b.date ? 1 : -1);
-  $("reflectList").innerHTML = list.length ? list.map(r =>
-    '<div class="card"><h2>' + esc(fmtDate(r.date)) + '</h2>'
-    + '<div><b>できたこと</b></div><div class="kv">' + esc(r.done || "―") + '</div>'
-    + '<div style="margin-top:6px;"><b>迷ったこと・困ったこと</b></div><div class="kv">' + esc(r.worried || "―") + '</div>'
-    + '<div style="margin-top:6px;"><b>次にやること</b></div><div class="kv">' + esc(r.next || "―") + '</div>'
-    + '<div class="row-flex" style="margin-top:10px;"><button class="btn sub fix" data-ref-edit="' + r.id + '">編集</button>'
-    + '<button class="btn danger fix" data-ref-del="' + r.id + '">削除</button></div></div>'
-  ).join("") : '<div class="empty">まだ振り返りがありません</div>';
-  $("reflectList").querySelectorAll("[data-ref-edit]").forEach(b => {
-    b.addEventListener("click", () => {
-      const r = state.reflections.find(x => x.id === b.getAttribute("data-ref-edit"));
-      if(!r) return;
-      editingReflectId = r.id;
-      $("reflectFormTitle").textContent = "振り返りを編集";
-      $("refDate").value = r.date; $("refDone").value = r.done || "";
-      $("refWorried").value = r.worried || ""; $("refNext").value = r.next || "";
-      $("cancelReflectEditBtn").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-  $("reflectList").querySelectorAll("[data-ref-del]").forEach(b => {
-    b.addEventListener("click", () => {
-      if(!confirm("この振り返りを削除しますか？")) return;
-      state.reflections = state.reflections.filter(x => x.id !== b.getAttribute("data-ref-del"));
-      save(); renderReflects();
-    });
-  });
-}
-function resetReflectForm(){
-  editingReflectId = null;
-  $("reflectFormTitle").textContent = "今日の振り返り";
-  $("refDate").value = todayStr(); $("refDone").value = ""; $("refWorried").value = ""; $("refNext").value = "";
-  $("cancelReflectEditBtn").classList.add("hidden");
-}
-$("saveReflectBtn").addEventListener("click", () => {
-  const rec = {
-    id: editingReflectId || uid(),
-    date: $("refDate").value || todayStr(),
-    done: $("refDone").value.trim(), worried: $("refWorried").value.trim(), next: $("refNext").value.trim()
-  };
-  if(editingReflectId) state.reflections = state.reflections.map(x => x.id === rec.id ? rec : x);
-  else state.reflections.push(rec);
-  save(); resetReflectForm(); renderReflects();
-});
-$("cancelReflectEditBtn").addEventListener("click", resetReflectForm);
-
 /* ---------- 育成計画 ---------- */
 function renderPlan(){
   $("startDateInput").value = state.startDate || "";
@@ -1005,9 +936,8 @@ document.querySelectorAll("#tabNav button").forEach(b => {
 });
 
 /* ---------- 初期化 ---------- */
-$("refDate").value = todayStr();
 save();
-renderList(); renderMeetingTab(); renderConsults(); renderReflects(); renderPlan();
+renderList(); renderMeetingTab(); renderConsults(); renderPlan();
 </script>
 </body>
 </html>
