@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="代行ノート">
 <meta name="theme-color" content="#2e7d6b">
-<title>店長代行 覚えることリスト</title>
+<title>店長代行ノート</title>
 <style>
 :root{
   --bg:#f4f6f5; --card:#ffffff; --ink:#24312c; --sub:#6b7a72;
@@ -24,13 +25,13 @@ body{
 }
 header.top{
   position:sticky; top:0; z-index:20; background:var(--main); color:#fff;
-  padding:14px 16px 12px; box-shadow:0 2px 8px rgba(0,0,0,.12);
+  padding:12px 16px 10px; box-shadow:0 2px 8px rgba(0,0,0,.12);
 }
-header.top h1{font-size:19px; margin:0; font-weight:700; letter-spacing:.02em;}
-header.top .overall{margin-top:8px;}
-.bar{height:10px; background:rgba(255,255,255,.35); border-radius:99px; overflow:hidden;}
+header.top h1{font-size:18px; margin:0; font-weight:700; letter-spacing:.02em;}
+header.top .overall{margin-top:7px;}
+.bar{height:9px; background:rgba(255,255,255,.35); border-radius:99px; overflow:hidden;}
 .bar>i{display:block; height:100%; background:#ffd964; border-radius:99px; transition:width .3s;}
-header.top .overall .txt{font-size:13px; margin-top:5px; opacity:.95;}
+header.top .overall .txt{font-size:13px; margin-top:4px; opacity:.95;}
 main{max-width:720px; margin:0 auto; padding:12px 12px 24px;}
 section.view{display:none;}
 section.view.active{display:block;}
@@ -43,46 +44,90 @@ section.view.active{display:block;}
 .muted{color:var(--sub); font-size:13px;}
 .banner{
   background:#fff7e0; border:1px solid #ecd28a; color:#6b5510;
-  border-radius:var(--radius); padding:12px 14px; margin-bottom:12px; font-size:15px;
+  border-radius:var(--radius); padding:10px 13px; margin-bottom:10px; font-size:14px; line-height:1.5;
 }
-.banner b{font-size:16px;}
+.banner b{font-size:15px;}
+.banner.tap{cursor:pointer;}
 .goal{
   display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-top:1px solid var(--line);
 }
 .goal:first-of-type{border-top:none;}
 .goal input[type=checkbox]{width:24px; height:24px; margin-top:1px; accent-color:var(--main); flex:none;}
 .goal .done-txt{text-decoration:line-through; color:var(--sub);}
-.cat-head{
-  display:flex; align-items:center; gap:8px; margin:18px 2px 6px;
+
+/* 検索・冊子の切り替え */
+.search{margin:2px 0 10px;}
+.search input{
+  width:100%; border:1px solid var(--line); border-radius:99px; padding:10px 16px;
+  font-size:16px; background:#fff; color:var(--ink); font-family:inherit; -webkit-appearance:none;
 }
-.cat-head h2{font-size:17px; margin:0; flex:1;}
+.books{display:flex; gap:6px;}
+.books button{
+  flex:1; border:1.5px solid var(--line); background:#fff; color:var(--ink);
+  border-radius:12px; padding:8px 4px 7px; cursor:pointer; font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+}
+.books button .bn{font-size:14px; font-weight:700;}
+.books button .bc{font-size:12px; color:var(--sub);}
+.books button.on{background:var(--main); border-color:var(--main); color:#fff;}
+.books button.on .bc{color:#e3f0eb;}
+.book-note{font-size:12.5px; color:var(--sub); margin:6px 2px 0;}
+.criteria{
+  display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center;
+  font-size:12.5px; color:var(--sub); margin:8px 2px 2px;
+}
+.criteria span{display:inline-flex; align-items:center; gap:4px;}
+.st-mini{
+  display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%;
+  border:1.5px solid #c9d4cf; color:#9aa8a1; font-size:11px; font-weight:700; background:#fff;
+}
+.st-mini.on{background:var(--main); border-color:var(--main); color:#fff;}
+.filters{display:flex; gap:8px; margin:10px 0 4px;}
+.filters button{
+  flex:1; padding:8px 0; border-radius:99px; border:1px solid var(--line);
+  background:#fff; font-size:14px; cursor:pointer; color:var(--ink); font-family:inherit;
+}
+.filters button.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+.major-head{
+  display:flex; align-items:baseline; gap:8px; margin:22px 2px 2px;
+  border-left:4px solid var(--main); padding-left:9px;
+}
+.major-head .mn{font-size:16.5px; font-weight:800; color:var(--main); flex:1;}
+.major-head .cnt{font-size:13px; color:var(--sub); white-space:nowrap;}
+.cat-head{
+  display:flex; align-items:center; gap:8px; margin:14px 2px 6px; cursor:pointer;
+}
+.cat-head h2{font-size:16px; margin:0; flex:1;}
+.cat-head .chev{color:var(--sub); font-size:13px; width:12px; flex:none;}
 .cat-head .cnt{font-size:13px; color:var(--sub); white-space:nowrap;}
-.mini-bar{height:7px; background:#e6ece9; border-radius:99px; overflow:hidden; margin:2px 2px 8px;}
+.mini-bar{height:7px; background:#e6ece9; border-radius:99px; overflow:hidden; margin:2px 2px 6px;}
 .mini-bar>i{display:block; height:100%; background:var(--main); border-radius:99px;}
 .icon-btn{
   border:1px solid var(--line); background:#fff; color:var(--ink);
-  border-radius:9px; padding:5px 9px; font-size:13px; cursor:pointer;
+  border-radius:9px; padding:5px 9px; font-size:13px; cursor:pointer; font-family:inherit;
 }
 .icon-btn:active{background:var(--main-soft);}
 .item{
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-  padding:11px 12px; margin-bottom:8px; display:flex; gap:11px; align-items:flex-start;
+  padding:10px 12px; margin-bottom:8px; display:flex; gap:11px; align-items:flex-start;
 }
-.item input[type=checkbox]{width:26px; height:26px; margin-top:1px; accent-color:var(--main); flex:none;}
+.st{
+  width:36px; height:36px; border-radius:50%; flex:none; cursor:pointer;
+  border:1.5px solid #c9d4cf; background:#fff; color:#a3b0aa; font-size:18px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; padding:0; font-family:inherit;
+}
+.st.on{background:var(--main); border-color:var(--main); color:#fff;}
 .item .body{flex:1; min-width:0; cursor:pointer;}
+.item .path{font-size:11.5px; color:var(--sub);}
 .item .txt{font-size:15.5px;}
 .item.done-item .txt{color:var(--sub);}
 .item .meta{font-size:12.5px; color:var(--sub); margin-top:2px;}
-.item .meta .rec{color:var(--main);}
-.filters{display:flex; gap:8px; margin:4px 0 6px;}
-.filters button{
-  flex:1; padding:9px 0; border-radius:99px; border:1px solid var(--line);
-  background:#fff; font-size:14.5px; cursor:pointer; color:var(--ink);
-}
-.filters button.on{background:var(--main); color:#fff; border-color:var(--main);}
+.item .meta .rec{color:var(--main); margin-right:6px;}
+.search-cat{font-size:13px; font-weight:700; color:var(--main); margin:14px 2px 6px;}
 .add-btn{
-  width:100%; padding:13px; border-radius:var(--radius); border:1.5px dashed #b9c8c1;
-  background:transparent; color:var(--main); font-size:15px; cursor:pointer; margin-top:4px;
+  width:100%; padding:12px; border-radius:var(--radius); border:1.5px dashed #b9c8c1;
+  background:transparent; color:var(--main); font-size:15px; cursor:pointer; margin-top:2px; font-family:inherit;
 }
 nav.tabs{
   position:fixed; left:0; right:0; bottom:0; z-index:30;
@@ -90,7 +135,7 @@ nav.tabs{
   display:flex; padding-bottom:env(safe-area-inset-bottom);
 }
 nav.tabs button{
-  flex:1; border:none; background:none; padding:9px 0 7px; cursor:pointer;
+  flex:1; border:none; background:none; padding:9px 0 7px; cursor:pointer; font-family:inherit;
   font-size:12px; color:var(--sub); display:flex; flex-direction:column; align-items:center; gap:2px;
 }
 nav.tabs button .ic{font-size:21px; line-height:1;}
@@ -103,17 +148,26 @@ textarea{min-height:74px; resize:vertical;}
 label.f{display:block; font-size:13.5px; color:var(--sub); margin:12px 0 4px;}
 .btn{
   display:inline-block; border:none; border-radius:11px; padding:12px 18px;
-  font-size:15.5px; cursor:pointer; background:var(--main); color:#fff; font-weight:600;
+  font-size:15.5px; cursor:pointer; background:var(--main); color:#fff; font-weight:600; font-family:inherit;
 }
 .btn.sub{background:#fff; color:var(--main); border:1.5px solid var(--main);}
 .btn.danger{background:#fff; color:var(--warn); border:1.5px solid var(--warn);}
 .btn.block{width:100%; margin-top:12px;}
+.btn.small{padding:7px 12px; font-size:14px;}
 .btn:active{opacity:.85;}
 .btn:disabled{opacity:.4; cursor:default;}
+.st-choice{display:flex; gap:8px; margin-top:12px;}
+.st-btn{
+  flex:1; padding:12px 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff;
+  font-size:16px; font-weight:700; color:var(--sub); cursor:pointer; font-family:inherit;
+}
+.st-btn.yes.on{background:var(--main); border-color:var(--main); color:#fff;}
+.st-btn.no.on{background:#5f6d66; border-color:#5f6d66; color:#fff;}
+.hint{font-size:12.5px; color:var(--sub); margin-top:6px;}
 .chips{display:flex; gap:7px; flex-wrap:wrap; margin:6px 0;}
 .chip{
   border:1.5px solid var(--line); background:#fff; border-radius:99px;
-  padding:7px 13px; font-size:14px; cursor:pointer; color:var(--ink);
+  padding:7px 13px; font-size:14px; cursor:pointer; color:var(--ink); font-family:inherit;
 }
 .chip.on[data-tag="教わった"]{background:var(--tag1); border-color:var(--tag1); color:#fff;}
 .chip.on[data-tag="やってみた"]{background:var(--tag2); border-color:var(--tag2); color:#fff;}
@@ -143,7 +197,7 @@ label.f{display:block; font-size:13.5px; color:var(--sub); margin:12px 0 4px;}
 .sheet .panel h2{font-size:17px; margin:0 0 4px; padding-right:40px;}
 .sheet .close-x{
   position:absolute; top:12px; right:14px; width:38px; height:38px; border-radius:50%;
-  border:1px solid var(--line); background:#fff; font-size:17px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; font-size:17px; cursor:pointer; z-index:2;
 }
 .sheet-wrap{position:relative; width:100%; max-width:720px;}
 .row-flex{display:flex; gap:8px; align-items:center;}
@@ -158,40 +212,59 @@ label.f{display:block; font-size:13.5px; color:var(--sub); margin:12px 0 4px;}
 .list-row .done-txt{text-decoration:line-through; color:var(--sub);}
 .summary-big{font-size:26px; font-weight:700; color:var(--main);}
 .kv{font-size:15px; white-space:pre-wrap;}
-.empty{color:var(--sub); font-size:14px; padding:10px 0;}
+.empty{color:var(--sub); font-size:14px; padding:8px 2px;}
 .date-line{font-size:13px; color:var(--sub);}
 .meeting-card{cursor:pointer;}
 .meeting-card:active{background:var(--main-soft);}
-.plan-phase{font-size:13px; font-weight:700; color:var(--main); letter-spacing:.04em;}
-textarea.memo-small{min-height:52px; font-size:14.5px;}
-.cat-head{cursor:pointer;}
-.cat-head .chev{color:var(--sub); font-size:13px;}
+.plan-head{display:flex; align-items:center; gap:8px;}
+.plan-phase{font-size:13px; font-weight:700; color:var(--main); letter-spacing:.04em; flex:1;}
+.plan-tools{display:flex; gap:6px; margin-top:6px;}
+textarea.memo-small{min-height:44px; font-size:14.5px; margin-top:6px;}
+.prog{margin-bottom:8px;}
+.prog.sub{padding-left:14px;}
+.prog.sub span:first-child{font-size:14px;}
+.sum-book{font-weight:700; margin:8px 0 2px;}
+.toast{
+  position:fixed; left:50%; bottom:96px; transform:translateX(-50%); z-index:60;
+  background:rgba(36,49,44,.94); color:#fff; padding:10px 18px; border-radius:99px; font-size:14px;
+  opacity:0; pointer-events:none; transition:opacity .2s; white-space:nowrap;
+}
+.toast.show{opacity:1;}
 .hidden{display:none !important;}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>店長代行 覚えることリスト</h1>
+  <h1>店長代行ノート</h1>
   <div class="overall">
     <div class="bar"><i id="overallBar" style="width:0%"></i></div>
-    <div class="txt" id="overallTxt">覚えた 0/0</div>
+    <div class="txt" id="overallTxt">○ できる 0/0</div>
   </div>
 </header>
 <main>
-  <!-- リスト -->
+  <!-- チェック -->
   <section class="view active" id="view-list">
     <div id="standaloneBanner"></div>
     <div id="backupBanner"></div>
     <div id="meetingBanner"></div>
     <div id="homeGoals"></div>
+    <div class="search"><input type="search" id="searchInput" placeholder="🔍 項目をさがす（例：OBIC、シフト、クレーム）" enterkeyhint="search"></div>
+    <div id="bookArea">
+      <div class="books" id="books"></div>
+      <div class="book-note" id="bookNote"></div>
+    </div>
+    <div class="criteria">
+      <span><span class="st-mini on">○</span>人に教えられる／メモを見ながら一人でできる</span>
+      <span><span class="st-mini">×</span>なんとなくできる／まだ教わっていない</span>
+    </div>
     <div class="filters" id="filters">
       <button data-f="all" class="on">すべて</button>
-      <button data-f="todo">まだ</button>
-      <button data-f="done">覚えた</button>
+      <button data-f="todo">× まだ</button>
+      <button data-f="done">○ できる</button>
     </div>
     <div id="catList"></div>
-    <button class="add-btn" id="addCategoryBtn">＋ カテゴリーを追加</button>
-    <div class="card" style="margin-top:18px;">
+    <button class="add-btn" id="addCategoryBtn" style="margin-top:14px;">＋ カテゴリーを追加</button>
+    <div class="card" id="backupCard" style="margin-top:18px;">
       <h2>データのバックアップ</h2>
       <div class="muted">データはこの端末の中にだけ保存されています。時々書き出してファイルで保管してください。機種変更のときは、新しい端末で読み込めば引き継げます。</div>
       <div class="row-flex" style="margin-top:10px;">
@@ -236,7 +309,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
     <div class="card">
       <h2>相談したいことメモ</h2>
       <div class="row-flex">
-        <input type="text" id="consultInput" placeholder="相談したいことを1行で">
+        <input type="text" id="consultInput" placeholder="相談したいことを1行で" enterkeyhint="done">
         <button class="btn fix" id="addConsultBtn">追加</button>
       </div>
       <div class="muted" style="margin-top:6px;">相談したらチェックを入れてください</div>
@@ -259,7 +332,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 </main>
 
 <nav class="tabs" id="tabNav">
-  <button data-v="list" class="on"><span class="ic">📋</span>リスト</button>
+  <button data-v="list" class="on"><span class="ic">📋</span>チェック</button>
   <button data-v="meeting"><span class="ic">🤝</span>面談</button>
   <button data-v="consult"><span class="ic">💬</span>相談</button>
   <button data-v="plan"><span class="ic">🌱</span>育成計画</button>
@@ -269,14 +342,18 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <div class="sheet" id="itemSheet">
   <div class="sheet-wrap">
     <div class="panel">
-      <button class="close-x" data-close="itemSheet">✕</button>
+      <button class="close-x" data-close="itemSheet" aria-label="閉じる">✕</button>
+      <div class="muted" id="itemPath" style="padding-right:46px;"></div>
       <h2 id="itemTitle"></h2>
-      <div class="muted" id="itemStatus"></div>
-      <div class="row-flex" style="margin-top:10px;">
-        <button class="btn sub fix" id="toggleDoneBtn">覚えたにする</button>
-        <button class="btn sub fix" id="addConsultFromItemBtn">💬 相談メモに追加</button>
+      <div class="st-choice">
+        <button class="st-btn yes" id="stYesBtn">○ できる</button>
+        <button class="st-btn no" id="stNoBtn">× まだ</button>
       </div>
+      <div class="hint">○＝人に教えられる／メモを見ながら一人でできる　×＝なんとなくできる／まだ教わっていない</div>
+      <div class="muted" id="itemStatus" style="margin-top:4px;"></div>
+      <button class="btn sub block" id="addConsultFromItemBtn">💬 この項目を相談メモに追加</button>
       <h3>記録を追加</h3>
+      <div class="muted">いまの段階を選んで、メモを残しましょう</div>
       <div class="chips" id="tagChips">
         <button class="chip" data-tag="教わった">教わった</button>
         <button class="chip" data-tag="やってみた">やってみた</button>
@@ -292,9 +369,9 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
       <div id="recordList"></div>
       <h3>項目の管理</h3>
       <div class="row-flex">
-        <button class="btn sub fix" id="editItemBtn">文言を編集</button>
-        <button class="btn sub fix" id="moveItemUpBtn">↑ 上へ</button>
-        <button class="btn sub fix" id="moveItemDownBtn">↓ 下へ</button>
+        <button class="btn sub fix small" id="editItemBtn">文言を編集</button>
+        <button class="btn sub fix small" id="moveItemUpBtn">↑ 上へ</button>
+        <button class="btn sub fix small" id="moveItemDownBtn">↓ 下へ</button>
       </div>
       <button class="btn danger block" id="deleteItemBtn">この項目を削除</button>
     </div>
@@ -305,7 +382,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <div class="sheet" id="meetingSheet">
   <div class="sheet-wrap">
     <div class="panel">
-      <button class="close-x" data-close="meetingSheet">✕</button>
+      <button class="close-x" data-close="meetingSheet" aria-label="閉じる">✕</button>
       <h2 id="meetingFormTitle">面談の記録</h2>
       <label class="f">面談日</label>
       <input type="date" id="mDate">
@@ -342,7 +419,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <div class="sheet" id="summarySheet">
   <div class="sheet-wrap">
     <div class="panel">
-      <button class="close-x" data-close="summarySheet">✕</button>
+      <button class="close-x" data-close="summarySheet" aria-label="閉じる">✕</button>
       <h2>面談まとめ</h2>
       <div id="summaryBody"></div>
     </div>
@@ -353,7 +430,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <div class="sheet" id="catSheet">
   <div class="sheet-wrap">
     <div class="panel">
-      <button class="close-x" data-close="catSheet">✕</button>
+      <button class="close-x" data-close="catSheet" aria-label="閉じる">✕</button>
       <h2 id="catSheetTitle"></h2>
       <button class="btn sub block" id="catRenameBtn">名前を変更</button>
       <div class="row-flex" style="margin-top:12px;">
@@ -369,24 +446,34 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <div class="sheet" id="textSheet">
   <div class="sheet-wrap">
     <div class="panel">
-      <button class="close-x" data-close="textSheet">✕</button>
+      <button class="close-x" data-close="textSheet" aria-label="閉じる">✕</button>
       <h2 id="textSheetTitle"></h2>
-      <input type="text" id="textSheetInput">
+      <input type="text" id="textSheetInput" enterkeyhint="done">
       <button class="btn block" id="textSheetSaveBtn">保存する</button>
     </div>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
 "use strict";
 const LS_KEY = "tenchoDaikoNote.v1";
+const SEED_VERSION = 3;
 const TAGS = ["教わった","やってみた","一人でできた","わからない"];
+const BOOKS = [
+  { key:"eval",    name:"評価チェック",   note:"会社の「店長・副店長育成 評価チェックリスト」（人・物・金・意欲）" },
+  { key:"basic",   name:"基本の知識",     note:"店長代行として、まず覚えること" },
+  { key:"program", name:"育成プログラム", note:"店長から教わる講座・接客販売話法" }
+];
+const BOOK_KEYS = BOOKS.map(b => b.key);
+const PROGRAM_NAMES = ["基本業務","管理業務（守り）","チャレンジ（攻め）","接客販売話法"];
+const OTHER_MAJOR = "追加したカテゴリー";
+const EMPTY_PREP = () => ({ did:"", issue:"", challenge:"", ask:"" });
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
-function todayStr(){
-  const d = new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayStr(){ return ymd(new Date()); }
 function parseDate(s){ if(!s) return null; const p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
 function fmtDate(s){
   const d = parseDate(s); if(!d) return "";
@@ -394,17 +481,19 @@ function fmtDate(s){
   return (d.getMonth()+1)+"/"+d.getDate()+"（"+w+"）";
 }
 function fmtMD(s){ const d = parseDate(s); if(!d) return ""; return (d.getMonth()+1) + "/" + d.getDate(); }
-function addDays(s, n){ const d = parseDate(s); if(!d) return ""; d.setDate(d.getDate()+n);
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(s, n){ const d = parseDate(s); if(!d) return ""; d.setDate(d.getDate()+n); return ymd(d); }
 function addMonths(s, n){ const d = parseDate(s); if(!d) return "";
   const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n);
   const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
-  d.setDate(Math.min(day, last));
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  d.setDate(Math.min(day, last)); return ymd(d); }
 function diffDays(a, b){ const da=parseDate(a), db=parseDate(b); if(!da||!db) return null;
   return Math.round((db-da)/86400000); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function pct(d, t){ return t ? Math.round(d/t*100) : 0; }
+function byDateDesc(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }
 
+/* ---------- 初期データ ---------- */
+// 基本の知識（8カテゴリー）＋育成プログラム（4カテゴリー）
 const SEED_CATEGORIES = [
   ["数値管理", [
     "売上・粗利・客数・客単価の意味を説明できる",
@@ -517,6 +606,221 @@ const SEED_CATEGORIES = [
     "3ACからの肌測定器（アナライザーの使い方）男性でもできるバージョン"
   ]]
 ];
+// 評価チェック：[大分類, [[中分類, [項目...]], ...]]
+const SEED_EVAL = [
+ [
+  "人（コミュニケーション）",
+  [
+   [
+    "傾聴力",
+    [
+     "従業員の勤務時間や特徴を理解している",
+     "マネージャーがパートナーと仲たがいしている時に仲介することができる",
+     "従業員からのお願いや意見をないがしろにせず、真摯に対応できる",
+     "話しかけやすい空気作りができており、部下が意見をしやすい環境である"
+    ]
+   ],
+   [
+    "指揮力",
+    [
+     "店舗全体を巻き込んでのイベントやコンクールの指揮が取れる",
+     "常にポジティブな物言いができる",
+     "部下に目標を定めさせ、グリーンカードの発行を提案、もしくは実際に発行できる",
+     "指導した従業員に対して、自分からフォローが行える",
+     "様々な部署（調剤・ベーカリー・インストア・青果など）へ積極的にコミュニケーションが取れる"
+    ]
+   ],
+   [
+    "指導力",
+    [
+     "指導内容に感情を乗せず、5W1Hで理論的に説明ができる",
+     "イエローカードや指導記録を用いて時には厳しい指導ができる",
+     "口の強い従業員に対しても、臆することなく公平に指導ができる",
+     "指導する相手の能力に応じて・指示が守れない相手に対して、指導の仕方を変える事ができる",
+     "「怒る」と「叱る」の違いを理解し、対応できる"
+    ]
+   ],
+   [
+    "公平性",
+    [
+     "上長へ評価報告をする際に個人的な感情を乗せず、論理的な理由を持って人を評価できる",
+     "出来る従業員にだけでなく、出来ない従業員に対しても公平に指導・フォローができる",
+     "好きな従業員にだけ特別扱いせず公平に応対できる"
+    ]
+   ],
+   [
+    "感情抑制",
+    [
+     "どんなに忙しい時も、従業員のお願いや意見に対して冷静に対応できる",
+     "忙しさやイライラを表に出さない",
+     "従業員同士のトラブルに対して、冷静な判断や、落としどころを見つけることができる",
+     "他の従業員のミスに対して、自分ごとのように考えることが出来、対応ができる",
+     "上長の指示に対して不満がある時、理論的に意見が交わせ、最終的には柔軟に同じ方向性で行動できる"
+    ]
+   ]
+  ]
+ ],
+ [
+  "物（担当業務）",
+  [
+   [
+    "人事労務",
+    [
+     "OBICを理解している（シフト・エラー管理・休暇管理・締め・承認者変更）",
+     "勤務割が作成できる",
+     "人時が足りない日の人数調整ができる",
+     "求人募集ができる",
+     "面接の応対ができ、新規パートナー依頼ができる",
+     "入社書類の説明ができる",
+     "新規パートナーへ心の接客マニュアルの指導ができる",
+     "雇用契約更新・変更ができる",
+     "雇用保険・社会保険の条件などの知識がある",
+     "雇用契約に準拠した範囲でパートナーの人時調整ができる",
+     "労災の対応ができる",
+     "パートナーの退職処理ができる",
+     "休職条件・方法についての知識がある",
+     "休業補償・休業手当に関して対応できる",
+     "冠婚葬祭・訃報連絡の対応ができる",
+     "コロナ対策情報報告ができる",
+     "年末調整の説明ができる",
+     "催事出店契約ができる",
+     "盗難時の対応（全店連絡・防犯カメラ・事後報告書）ができる",
+     "制服汚損依頼ができる",
+     "HACCPを理解し、準備ができる",
+     "健康診断（一部除外用紙や、再検査）について理解している",
+     "就業規則に関して従業員に補足説明ができる"
+    ]
+   ],
+   [
+    "ルール化",
+    [
+     "店舗を効率化するための実現可能なルール作りができる",
+     "設定したルールが守られているか、定期的に確認することができる",
+     "ルールを作成するに当たって、他従業員に相談し、地盤固めをすることができる"
+    ]
+   ],
+   [
+    "目標達成能力",
+    [
+     "予算不足になった時、自分ごとに感じることができる",
+     "店舗で利益が不足しているカテゴリーを抽出し、具体的に行動ができる",
+     "商品欠落リストを用いて全部門の欠落品を補充する指示ができる",
+     "カテゴリーランキング表を用いて全部門の売れ筋を売場へ反映することができる",
+     "購買サマリを参照し、自店舗の弱点を把握することができる",
+     "PL表を参照し、自店舗の損益分岐点を把握する事ができる",
+     "現在の人時生産性を把握しており、どうすれば改善できるのか、計算・行動ができる",
+     "競合他社の陳列確認や、売価調査ができる"
+    ]
+   ],
+   [
+    "振分能力",
+    [
+     "マネージャーの力量を把握し、実現可能な仕事を振り分ける事ができる",
+     "業務多忙の時に1人で抱え込まず、周りに協力を仰ぐ・指示をすることが出来る",
+     "連絡ノートの2Sができる"
+    ]
+   ],
+   [
+    "担当知識",
+    [
+     "日配の知識があり、担当マネージャーに対して指導できる",
+     "ドライの知識があり、担当マネージャーに対して指導できる",
+     "雑貨の知識があり、担当マネージャーに対して指導できる",
+     "ビューティの知識があり、担当マネージャーに対して指導できる",
+     "ヘルシーの知識があり、担当マネージャーに対して指導できる",
+     "風除室、レジ前など、担当者不在の売場の変更・指示ができる",
+     "テナント・青果・ベーカリー業務に理解があり、数値把握・改善指示ができる",
+     "年末年始業務を把握・指示ができる"
+    ]
+   ]
+  ]
+ ],
+ [
+  "金（対応力）",
+  [
+   [
+    "予知力（危機管理）",
+    [
+     "店舗人時が不足している時に、今後店舗状況がどうなるのか予測・対応ができる",
+     "事故や怪我があった場合に対応する方法を理解している",
+     "従業員同士のトラブルに発展しそうな場合に、事前に手を打つことが出来る",
+     "駐車場の雑草によって車が傷付くことの予測・対応ができる",
+     "のぼりの管理ができる",
+     "天候や気温によって変動する商品に対して事前に察知し、指示することが出来る",
+     "台風対策が事前にできる",
+     "停電・通信障害になった時の対応ができる",
+     "季節のイベントに対して意識が向いていて、売場作成・撤去に関して事前に指示ができる",
+     "レールPOP破損や雨天時の床滑りなど、怪我に繋がる事項において事前に指示ができる",
+     "原価記載書類や、個人情報書類に関して重要性を理解し、事前に指示ができる",
+     "テスター期限切れ、販促物期限切れに対して常に意識が向いている",
+     "外売場・駐車場ゴミ・自動販売機の汚れについて対応・指示ができる",
+     "拾得物・汚損金について対応・指示ができる",
+     "備品置場の2Sについて対応・指示ができる",
+     "従業員に残業させない為の管理ができる",
+     "登録販売者業務記録の管理ができる",
+     "窃盗団の情報を従業員へ周知・指示し、防犯意識を高める事ができる",
+     "売場作りやPOPが法令遵守、なされているか確認・判断・指導できる"
+    ]
+   ],
+   [
+    "改善力",
+    [
+     "部下のミスに対して、再発防止の為の具体的な対応方法を提示できる",
+     "ミスした事に対して、次回に向けて資料を残す等、具体的な再発防止ができる"
+    ]
+   ],
+   [
+    "巡回力",
+    [
+     "出勤時に風除室・壁面・紙・飲料など、店舗の異常箇所が無いか確認することができる",
+     "夕方日配状況確認が習慣化されており、対応ができる",
+     "通りかかった時に、売場が荒れていた場合見てみぬふりをせず、対応・指示ができる",
+     "巡回・前出し時には「何か1つでも売場の改善・修復」の意識をしながら行える",
+     "床が汚れている時に見て見ぬふりをせず対応・指示ができる",
+     "冷食上の補充・指示ができる",
+     "温度異常や什器の故障時、修理依頼・商品移動など速やかに判断・行動に移せる",
+     "園芸売場の水やりが適切に行われているか、確認・判断できる"
+    ]
+   ],
+   [
+    "育成能力",
+    [
+     "指導内容をやって見せて説明ができる",
+     "指導後、出来ているか定期的にフィードバック・フォローができる",
+     "売り場づくりの6つの法則について教育することができる",
+     "ミスしたマネージャーに対し、表面だけでなく根本原因まで掘り出し、具体的なアドバイスができる"
+    ]
+   ],
+   [
+    "処理能力",
+    [
+     "店長に代わって支社長指示を行える",
+     "仕事の優先順位の付け方がうまく、担当業務と副店長業務の両立ができている",
+     "要返信のメールを発見・対応ができる",
+     "マーケティング関係のメール処理が日常化している・最終確認ができる",
+     "CS推進部関係のメール処理が日常化している・最終確認ができる",
+     "なるべく店長の作業を減らす意識があり、行動ができる",
+     "帳票管理ルールを理解して実行できる"
+    ]
+   ]
+  ]
+ ],
+ [
+  "意欲",
+  [
+   [
+    "意欲",
+    [
+     "店長昇進の為に、上長にアピールできる",
+     "上昇志向がある",
+     "店長昇進の為に、自身の足りない部分を理解することができる",
+     "自身の長所・短所を理解し、それを業務へ繋げることができる",
+     "どんな店長になりたいか、目指す理想の店長像がある"
+    ]
+   ]
+  ]
+ ]
+];
 const SEED_PLAN = [
   { key:"d30", title:"30日：知る・慣れる", days:30, items:[
     "店の数値の見方を覚える（売上・粗利・客数・客単価）",
@@ -538,7 +842,7 @@ const SEED_PLAN = [
     "店長不在の日を店長代行として運営する"
   ]}
 ];
-
+// v1→v2：「〜がわかる」を行動の表現に置き換える対応表
 const SEED_TEXT_V2 = {
   "人時と人時生産性の意味がわかる": "人時と人時生産性の意味を説明できる",
   "開店前に確認することがわかる": "開店前の確認を一人でできる",
@@ -578,28 +882,35 @@ const SEED_TEXT_V2 = {
   "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場がわかる": "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場を説明できる",
   "介護の主力商品（大人用おむつ・介護食など）と売場がわかる": "介護の主力商品（大人用おむつ・介護食など）と売場を説明できる"
 };
-function migrateSeedTexts(s){
-  if(!s || (typeof s.seedVersion === "number" && s.seedVersion >= 2)) return;
-  (s.items || []).forEach(it => { if(SEED_TEXT_V2[it.text]) it.text = SEED_TEXT_V2[it.text]; });
-  s.seedVersion = 2;
-}
 
+function newItem(cid, text){ return { id: uid(), catId: cid, text, done:false, doneDate:"", records: [] }; }
+function pushCategory(st, name, book, major, texts){
+  const cid = uid();
+  st.categories.push({ id: cid, name, book, major: major || "" });
+  if(!st.collapsed) st.collapsed = {};
+  st.collapsed[cid] = true;
+  for(const t of texts) st.items.push(newItem(cid, t));
+  return cid;
+}
+function addEvalSeed(st){
+  for(const [major, cats] of SEED_EVAL){
+    for(const [name, texts] of cats){
+      if(st.categories.some(c => c.book === "eval" && c.name === name)) continue;
+      pushCategory(st, name, "eval", major, texts);
+    }
+  }
+}
 function seedState(){
   const st = {
     categories: [], items: [], consults: [], reflections: [], meetings: [],
-    prep: { did:"", issue:"", challenge:"", ask:"" },
-    nextMeetingDate: "", startDate: "", filter: "all",
-    plan: {}, seedVersion: 2, lastExportDate: "", collapsed: {}
+    prep: EMPTY_PREP(), nextMeetingDate: "", startDate: "", filter: "all", book: "eval",
+    plan: {}, seedVersion: SEED_VERSION, lastExportDate: "", collapsed: {}, createdAt: todayStr()
   };
+  addEvalSeed(st);
   for(const [name, texts] of SEED_CATEGORIES){
-    const cid = uid();
-    st.categories.push({ id: cid, name });
-    for(const t of texts) st.items.push({ id: uid(), catId: cid, text: t, done:false, doneDate:"", records: [] });
+    pushCategory(st, name, PROGRAM_NAMES.includes(name) ? "program" : "basic", "", texts);
   }
-  for(const c of st.categories) st.collapsed[c.id] = true;
-  for(const ph of SEED_PLAN){
-    st.plan[ph.key] = ph.items.map(t => ({ id: uid(), text: t, done:false, memo:"" }));
-  }
+  for(const ph of SEED_PLAN) st.plan[ph.key] = ph.items.map(t => ({ id: uid(), text: t, done:false, memo:"" }));
   return st;
 }
 
@@ -609,27 +920,54 @@ function normalizeState(st){
   if(!st || typeof st !== "object") return fresh;
   const s = Object.assign(fresh, st);
   ["categories","items","consults","reflections","meetings"].forEach(k => { if(!Array.isArray(s[k])) s[k] = []; });
-  s.prep = Object.assign({ did:"", issue:"", challenge:"", ask:"" }, (st.prep && typeof st.prep === "object") ? st.prep : {});
+  s.prep = Object.assign(EMPTY_PREP(), (st.prep && typeof st.prep === "object") ? st.prep : {});
   const seedPlan = seedState().plan;
   if(!s.plan || typeof s.plan !== "object") s.plan = {};
   for(const ph of SEED_PLAN){ if(!Array.isArray(s.plan[ph.key])) s.plan[ph.key] = seedPlan[ph.key]; }
   s.items.forEach(i => { if(!Array.isArray(i.records)) i.records = []; });
   s.meetings.forEach(m => { if(!Array.isArray(m.goals)) m.goals = []; });
   if(!["all","todo","done"].includes(s.filter)) s.filter = "all";
+  if(!BOOK_KEYS.includes(s.book)) s.book = "eval";
   s.seedVersion = (typeof st.seedVersion === "number") ? st.seedVersion : 1;
   if(typeof s.lastExportDate !== "string") s.lastExportDate = "";
+  if(typeof s.createdAt !== "string" || !s.createdAt) s.createdAt = todayStr();
   if(!st.collapsed || typeof st.collapsed !== "object"){
     s.collapsed = {};
     s.categories.forEach(c => { s.collapsed[c.id] = true; });
   }
   return s;
 }
+// 古いバージョンのデータを今の形にそろえる（本人が入力・編集した内容は消さない）
+function migrate(s){
+  if(s.seedVersion < 2){
+    s.items.forEach(it => { if(SEED_TEXT_V2[it.text]) it.text = SEED_TEXT_V2[it.text]; });
+    s.seedVersion = 2;
+  }
+  if(s.seedVersion < 3){
+    s.categories.forEach(c => {
+      if(!BOOK_KEYS.includes(c.book)) c.book = PROGRAM_NAMES.includes(c.name) ? "program" : "basic";
+    });
+    for(const [name, texts] of SEED_CATEGORIES){
+      if(!PROGRAM_NAMES.includes(name)) continue;
+      if(s.categories.some(c => c.book === "program" && c.name === name)) continue;
+      pushCategory(s, name, "program", "", texts);
+    }
+    addEvalSeed(s);
+    s.seedVersion = 3;
+  }
+  s.categories.forEach(c => {
+    if(!BOOK_KEYS.includes(c.book)) c.book = "basic";
+    if(typeof c.major !== "string") c.major = "";
+  });
+}
+
 let state;
 try{
   const raw = localStorage.getItem(LS_KEY);
   state = raw ? normalizeState(JSON.parse(raw)) : seedState();
 }catch(e){ state = seedState(); }
-migrateSeedTexts(state);
+migrate(state);
+
 let saveWarned = false;
 function save(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
@@ -639,28 +977,71 @@ function save(){
 }
 
 const $ = id => document.getElementById(id);
-function catItems(cid){ return state.items.filter(i => i.catId === cid); }
-function findItem(id){ return state.items.find(i => i.id === id); }
-function latestMeeting(){
-  if(!state.meetings.length) return null;
-  return [...state.meetings].sort((a,b) => a.date < b.date ? 1 : -1)[0];
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
 }
+function findItem(id){ return state.items.find(i => i.id === id); }
+function findCat(id){ return state.categories.find(c => c.id === id); }
+function catItems(cid){ return state.items.filter(i => i.catId === cid); }
+function bookCats(book){ return state.categories.filter(c => c.book === book); }
+function itemsOfCats(cats){ const ids = new Set(cats.map(c => c.id)); return state.items.filter(i => ids.has(i.catId)); }
+function bookItems(book){ return itemsOfCats(bookCats(book)); }
+function bookName(key){ const b = BOOKS.find(x => x.key === key); return b ? b.name : ""; }
+function majorsOf(book){
+  const out = [];
+  bookCats(book).forEach(c => { const m = c.major || ""; if(!out.includes(m)) out.push(m); });
+  return out.filter(m => m).concat(out.includes("") ? [""] : []);
+}
+function catPath(cat){
+  if(!cat) return "";
+  return bookName(cat.book) + (cat.major ? " › " + cat.major : "") + " › " + cat.name;
+}
+function latestRecord(it){ return it.records.length ? [...it.records].reverse().sort(byDateDesc)[0] : null; }
+function setDone(it, val, date){ it.done = !!val; it.doneDate = val ? (date || todayStr()) : ""; }
+function latestMeeting(){ return state.meetings.length ? [...state.meetings].sort(byDateDesc)[0] : null; }
+// 「前回」＝今日より前で一番新しい面談
 function prevMeeting(){
   const t = todayStr();
-  return [...state.meetings].filter(m => m.date < t)
-    .sort((a,b) => a.date < b.date ? 1 : -1)[0] || null;
+  return [...state.meetings].filter(m => m.date < t).sort(byDateDesc)[0] || null;
+}
+function consultLabel(it){ const c = findCat(it.catId); return (c ? "【" + c.name + "】" : "") + it.text; }
+function addConsultText(text){
+  state.consults.push({ id: uid(), text, done:false, created: todayStr() });
+  renderConsults();
 }
 
-/* ---------- リスト ---------- */
-let currentItemId = null, currentTag = "";
+/* ---------- チェック画面 ---------- */
+let currentItemId = null, currentTag = "", query = "";
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+}
 
 function renderOverall(){
-  const total = state.items.length;
-  const done = state.items.filter(i => i.done).length;
-  $("overallTxt").textContent = "覚えた " + done + "/" + total + (total ? "（" + Math.round(done/total*100) + "%）" : "");
-  $("overallBar").style.width = total ? (done/total*100) + "%" : "0%";
+  const total = state.items.length, done = state.items.filter(i => i.done).length;
+  $("overallTxt").textContent = "○ できる " + done + "/" + total + (total ? "（" + pct(done, total) + "%）" : "");
+  $("overallBar").style.width = (total ? done/total*100 : 0) + "%";
 }
-
+function renderStandaloneBanner(){
+  $("standaloneBanner").innerHTML = (IS_IOS && !isStandalone())
+    ? '<div class="banner">📱 <b>ホーム画面に追加して使ってください</b><br>共有ボタン →「ホーム画面に追加」。Safariのままだと、しばらく開かないとデータが消えることがあります（Safariとホーム画面のデータは別々です）</div>'
+    : "";
+}
+function hasUserData(){
+  return state.items.some(i => i.done || i.records.length) || state.meetings.length > 0
+    || state.consults.length > 0 || Object.values(state.prep).some(v => v);
+}
+function renderBackupInfo(){
+  $("lastExportInfo").textContent = state.lastExportDate ? "最後に書き出した日：" + fmtMD(state.lastExportDate) : "まだ書き出していません";
+  const t = todayStr();
+  const due = hasUserData() && (state.lastExportDate
+    ? diffDays(state.lastExportDate, t) >= 30
+    : diffDays(state.createdAt || t, t) >= 7);
+  $("backupBanner").innerHTML = due
+    ? '<div class="banner tap" data-go-backup="1">💾 <b>バックアップを書き出しましょう</b>（ここをタップ）</div>' : "";
+}
 function renderBanner(){
   const el = $("meetingBanner");
   if(!state.nextMeetingDate){ el.innerHTML = ""; return; }
@@ -672,19 +1053,6 @@ function renderBanner(){
     el.innerHTML = '<div class="banner">🤝 <b>' + (left === 0 ? '今日は面談の日です' : '面談まであと' + left + '日') + '</b>（' + esc(fmtDate(state.nextMeetingDate)) + '）。「面談」タブで準備メモを書いておきましょう</div>';
   } else { el.innerHTML = ""; }
 }
-
-function renderStandaloneBanner(){
-  const el = $("standaloneBanner");
-  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  el.innerHTML = standalone ? "" : '<div class="banner">ホーム画面に追加して使ってください（共有ボタン→ホーム画面に追加）。Safariで使うと、しばらく開かないとデータが消えることがあります。Safariとホーム画面のデータは別々です。Safariで入力したデータは『書き出す』→ホーム画面版で『読み込む』で移せます</div>';
-}
-function renderBackupInfo(){
-  const info = $("lastExportInfo");
-  if(info) info.textContent = state.lastExportDate ? "最後に書き出した日：" + fmtMD(state.lastExportDate) : "まだ書き出していません";
-  const b = $("backupBanner");
-  const due = !state.lastExportDate || (diffDays(state.lastExportDate, todayStr()) >= 30);
-  b.innerHTML = due ? '<div class="banner">💾 <b>バックアップを書き出しましょう</b>（リスト画面の下の「書き出す」ボタンから保存できます）</div>' : "";
-}
 function renderHomeGoals(){
   const el = $("homeGoals");
   const m = latestMeeting();
@@ -693,8 +1061,7 @@ function renderHomeGoals(){
   for(const g of m.goals){
     h += '<div class="goal"><input type="checkbox" data-goal="' + esc(g.id) + '"' + (g.done ? " checked" : "") + '><div class="' + (g.done ? "done-txt" : "") + '">' + esc(g.text) + '</div></div>';
   }
-  h += '</div>';
-  el.innerHTML = h;
+  el.innerHTML = h + '</div>';
   el.querySelectorAll("input[data-goal]").forEach(cb => {
     cb.addEventListener("change", () => {
       const g = m.goals.find(x => x.id === cb.getAttribute("data-goal"));
@@ -702,91 +1069,153 @@ function renderHomeGoals(){
     });
   });
 }
+function renderBooks(){
+  $("books").innerHTML = BOOKS.map(b => {
+    const its = bookItems(b.key), d = its.filter(i => i.done).length;
+    return '<button data-book="' + b.key + '" class="' + (state.book === b.key ? "on" : "") + '">'
+      + '<span class="bn">' + esc(b.name) + '</span><span class="bc">○ ' + d + '/' + its.length + '</span></button>';
+  }).join("");
+  const cur = BOOKS.find(b => b.key === state.book);
+  $("bookNote").textContent = cur ? cur.note : "";
+}
+function passFilter(it){ return state.filter === "all" ? true : state.filter === "done" ? it.done : !it.done; }
 
-function renderList(){
-  renderOverall(); renderStandaloneBanner(); renderBackupInfo(); renderBanner(); renderHomeGoals();
-  document.querySelectorAll("#filters button").forEach(b => {
-    b.classList.toggle("on", b.getAttribute("data-f") === state.filter);
-  });
-  const wrap = $("catList");
-  let h = "";
-  state.categories.forEach((cat, ci) => {
-    const items = catItems(cat.id);
-    const done = items.filter(i => i.done).length;
-    const visible = items.filter(i =>
-      state.filter === "all" ? true : state.filter === "done" ? i.done : !i.done);
-    const collapsed = !!(state.collapsed && state.collapsed[cat.id]);
-    h += '<div class="cat-head" data-cat-head="' + esc(cat.id) + '"><h2>' + esc(cat.name) + '</h2>'
-      + '<span class="cnt">覚えた ' + done + '/' + items.length + '</span>'
-      + '<span class="chev">' + (collapsed ? "▸" : "▾") + '</span>'
-      + '<button class="icon-btn" data-cat-menu="' + esc(cat.id) + '">⋯</button></div>'
-      + '<div class="mini-bar"><i style="width:' + (items.length ? done/items.length*100 : 0) + '%"></i></div>';
-    if(!collapsed && !visible.length) h += '<div class="empty">表示する項目がありません</div>';
-    for(const it of (collapsed ? [] : visible)){
-      const latestRec = it.records.length ? [...it.records].reverse().sort((a,b) => a.date < b.date ? 1 : -1)[0] : null;
-      h += '<div class="item' + (it.done ? " done-item" : "") + '">'
-        + '<input type="checkbox" data-item-check="' + esc(it.id) + '"' + (it.done ? " checked" : "") + '>'
-        + '<div class="body" data-item-open="' + esc(it.id) + '"><div class="txt">' + esc(it.text) + '</div>'
-        + '<div class="meta">'
-        + (it.done && it.doneDate ? "覚えた：" + esc(fmtDate(it.doneDate)) + "　" : "")
-        + (latestRec ? (latestRec.tag ? '<span class="tag-badge" data-tag="' + esc(latestRec.tag) + '">' + esc(latestRec.tag) + '</span>' : "") + '<span class="rec">記録 ' + it.records.length + '件</span>' : "記録なし")
-        + '</div></div></div>';
+function itemHtml(it, showPath){
+  const lr = latestRecord(it);
+  let meta = "";
+  if(lr && lr.tag) meta += '<span class="tag-badge" data-tag="' + esc(lr.tag) + '">' + esc(lr.tag) + '</span>';
+  if(it.records.length) meta += '<span class="rec">記録 ' + it.records.length + '件</span>';
+  if(it.done && it.doneDate) meta += '○にした日 ' + esc(fmtMD(it.doneDate));
+  return '<div class="item' + (it.done ? " done-item" : "") + '">'
+    + '<button class="st' + (it.done ? " on" : "") + '" data-item-st="' + esc(it.id) + '" aria-label="' + (it.done ? "○ できる（タップで×に戻す）" : "× まだ（タップで○にする）") + '">' + (it.done ? "○" : "×") + '</button>'
+    + '<div class="body" data-item-open="' + esc(it.id) + '">'
+    + (showPath ? '<div class="path">' + esc(showPath) + '</div>' : '')
+    + '<div class="txt">' + esc(it.text) + '</div>'
+    + '<div class="meta">' + (meta || "記録なし") + '</div></div></div>';
+}
+function catBlockHtml(cat){
+  const items = catItems(cat.id);
+  const done = items.filter(i => i.done).length;
+  const collapsed = !!state.collapsed[cat.id];
+  let h = '<div class="cat-head" data-cat-head="' + esc(cat.id) + '"><span class="chev">' + (collapsed ? "▸" : "▾") + '</span>'
+    + '<h2>' + esc(cat.name) + '</h2><span class="cnt">○ ' + done + '/' + items.length + '</span>'
+    + '<button class="icon-btn" data-cat-menu="' + esc(cat.id) + '" aria-label="カテゴリーの操作">⋯</button></div>'
+    + '<div class="mini-bar"><i style="width:' + (items.length ? done/items.length*100 : 0) + '%"></i></div>';
+  if(!collapsed){
+    const visible = items.filter(passFilter);
+    if(!visible.length) h += '<div class="empty">' + (items.length ? "この条件の項目はありません" : "項目がありません") + '</div>';
+    for(const it of visible) h += itemHtml(it);
+    h += '<button class="add-btn" data-add-item="' + esc(cat.id) + '">＋ 項目を追加</button>';
+  }
+  return h;
+}
+function normText(s){ return String(s || "").normalize("NFKC").toLowerCase(); }
+function searchHtml(q){
+  let terms = [normText(q)];
+  if(terms[0].includes("obic")) terms.push(terms[0].replace("obic", "オービック"));
+  if(terms[0].includes("オービック")) terms.push(terms[0].replace("オービック", "obic"));
+  let h = "", count = 0;
+  for(const b of BOOKS){
+    for(const cat of bookCats(b.key)){
+      const catHit = terms.some(t => normText(cat.name + " " + cat.major).includes(t));
+      const hits = catItems(cat.id).filter(it => passFilter(it) && (catHit || terms.some(t => normText(it.text).includes(t))));
+      if(!hits.length) continue;
+      count += hits.length;
+      h += '<div class="search-cat">' + esc(catPath(cat)) + '</div>';
+      for(const it of hits) h += itemHtml(it);
     }
-    if(!collapsed) h += '<button class="add-btn" data-add-item="' + esc(cat.id) + '">＋ 項目を追加</button>';
-  });
+  }
+  return '<div class="muted" style="margin:8px 2px 0;">「' + esc(q) + '」の検索結果：' + count + '件</div>' + (count ? h : '<div class="empty">見つかりませんでした</div>');
+}
+function renderCatList(){
+  const wrap = $("catList");
+  const searching = !!query;
+  $("bookArea").classList.toggle("hidden", searching);
+  $("addCategoryBtn").classList.toggle("hidden", searching);
+  if(searching){ wrap.innerHTML = searchHtml(query); return; }
+  let h = "";
+  const cats = bookCats(state.book);
+  if(state.book === "eval"){
+    for(const major of majorsOf("eval")){
+      const mcats = cats.filter(c => (c.major || "") === major);
+      const its = itemsOfCats(mcats), d = its.filter(i => i.done).length;
+      h += '<div class="major-head"><span class="mn">' + esc(major || OTHER_MAJOR) + '</span><span class="cnt">○ ' + d + '/' + its.length + '</span></div>'
+        + '<div class="mini-bar"><i style="width:' + (its.length ? d/its.length*100 : 0) + '%"></i></div>';
+      for(const c of mcats) h += catBlockHtml(c);
+    }
+  } else {
+    for(const c of cats) h += catBlockHtml(c);
+  }
+  if(!cats.length) h = '<div class="empty">カテゴリーがありません</div>';
   wrap.innerHTML = h;
-  wrap.querySelectorAll("input[data-item-check]").forEach(cb => {
-    cb.addEventListener("change", () => {
-      const it = findItem(cb.getAttribute("data-item-check"));
-      if(it){ it.done = cb.checked; it.doneDate = cb.checked ? todayStr() : ""; save(); renderList(); }
-    });
-  });
-  wrap.querySelectorAll("[data-item-open]").forEach(el => {
-    el.addEventListener("click", () => openItem(el.getAttribute("data-item-open")));
-  });
-  wrap.querySelectorAll("[data-add-item]").forEach(b => {
-    b.addEventListener("click", () => {
-      openTextSheet("項目を追加", "", text => {
-        if(!text.trim()) return;
-        state.items.push({ id: uid(), catId: b.getAttribute("data-add-item"), text: text.trim(), done:false, doneDate:"", records: [] });
-        save(); renderList();
-      });
-    });
-  });
-  wrap.querySelectorAll("[data-cat-menu]").forEach(b => {
-    b.addEventListener("click", () => categoryMenu(b.getAttribute("data-cat-menu")));
-  });
-  wrap.querySelectorAll("[data-cat-head]").forEach(hd => {
-    hd.addEventListener("click", e => {
-      if(e.target.closest("[data-cat-menu]")) return;
-      const cid = hd.getAttribute("data-cat-head");
-      if(!state.collapsed) state.collapsed = {};
-      state.collapsed[cid] = !state.collapsed[cid];
-      save(); renderList();
-    });
-  });
+}
+function renderList(){
+  renderOverall(); renderStandaloneBanner(); renderBackupInfo(); renderBanner(); renderHomeGoals(); renderBooks();
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b.getAttribute("data-f") === state.filter));
+  renderCatList();
 }
 
+$("catList").addEventListener("click", e => {
+  const st = e.target.closest("[data-item-st]");
+  if(st){
+    const it = findItem(st.getAttribute("data-item-st")); if(!it) return;
+    setDone(it, !it.done); save(); renderList();
+    toast(it.done ? "○ にしました" : "× に戻しました");
+    return;
+  }
+  const menu = e.target.closest("[data-cat-menu]");
+  if(menu){ categoryMenu(menu.getAttribute("data-cat-menu")); return; }
+  const head = e.target.closest("[data-cat-head]");
+  if(head){
+    const cid = head.getAttribute("data-cat-head");
+    state.collapsed[cid] = !state.collapsed[cid]; save(); renderCatList(); return;
+  }
+  const open = e.target.closest("[data-item-open]");
+  if(open){ openItem(open.getAttribute("data-item-open")); return; }
+  const add = e.target.closest("[data-add-item]");
+  if(add){
+    const cid = add.getAttribute("data-add-item");
+    openTextSheet("項目を追加", "", text => {
+      if(!text.trim()) return;
+      state.items.push(newItem(cid, text.trim())); save(); renderList();
+    });
+  }
+});
+$("books").addEventListener("click", e => {
+  const b = e.target.closest("[data-book]"); if(!b) return;
+  state.book = b.getAttribute("data-book"); save(); renderList();
+});
+$("backupBanner").addEventListener("click", e => {
+  if(e.target.closest("[data-go-backup]")) $("backupCard").scrollIntoView({ behavior:"smooth", block:"center" });
+});
+$("searchInput").addEventListener("input", () => { query = $("searchInput").value.trim(); renderCatList(); });
+$("searchInput").addEventListener("keydown", e => { if(e.key === "Enter") $("searchInput").blur(); });
+document.querySelectorAll("#filters button").forEach(b => {
+  b.addEventListener("click", () => { state.filter = b.getAttribute("data-f"); save(); renderList(); });
+});
+
+/* ---------- カテゴリー操作 ---------- */
 let currentCatId = null;
+function siblings(cat){ return state.categories.filter(c => c.book === cat.book && (c.major || "") === (cat.major || "")); }
 function categoryMenu(cid){
-  const cat = state.categories.find(c => c.id === cid);
-  if(!cat) return;
+  const cat = findCat(cid); if(!cat) return;
   currentCatId = cid;
-  const idx = state.categories.indexOf(cat);
+  const sib = siblings(cat), idx = sib.indexOf(cat);
   $("catSheetTitle").textContent = "カテゴリー「" + cat.name + "」";
   $("catUpBtn").disabled = idx === 0;
-  $("catDownBtn").disabled = idx === state.categories.length - 1;
+  $("catDownBtn").disabled = idx === sib.length - 1;
   openSheet("catSheet");
 }
 function moveCat(dir){
-  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
-  const idx = state.categories.indexOf(cat), j = idx + dir;
-  if(j < 0 || j >= state.categories.length) return;
-  state.categories.splice(idx, 1); state.categories.splice(j, 0, cat);
+  const cat = findCat(currentCatId); if(!cat) return;
+  const sib = siblings(cat), other = sib[sib.indexOf(cat) + dir];
+  if(!other) return;
+  const gi = state.categories.indexOf(cat), gj = state.categories.indexOf(other);
+  state.categories[gi] = other; state.categories[gj] = cat;
   save(); renderList(); categoryMenu(cat.id);
 }
 $("catRenameBtn").addEventListener("click", () => {
-  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
+  const cat = findCat(currentCatId); if(!cat) return;
   closeSheet("catSheet");
   openTextSheet("カテゴリー名を変更", cat.name, text => {
     if(text.trim()){ cat.name = text.trim(); save(); renderList(); }
@@ -795,14 +1224,24 @@ $("catRenameBtn").addEventListener("click", () => {
 $("catUpBtn").addEventListener("click", () => moveCat(-1));
 $("catDownBtn").addEventListener("click", () => moveCat(1));
 $("catDeleteBtn").addEventListener("click", () => {
-  const cat = state.categories.find(c => c.id === currentCatId); if(!cat) return;
+  const cat = findCat(currentCatId); if(!cat) return;
   if(!confirm("カテゴリー「" + cat.name + "」と、その項目をすべて削除しますか？")) return;
   state.categories = state.categories.filter(c => c.id !== cat.id);
   state.items = state.items.filter(i => i.catId !== cat.id);
+  delete state.collapsed[cat.id];
   save(); closeSheet("catSheet"); renderList();
 });
+$("addCategoryBtn").addEventListener("click", () => {
+  openTextSheet("カテゴリーを追加（" + bookName(state.book) + "）", "", text => {
+    if(!text.trim()) return;
+    const nc = { id: uid(), name: text.trim(), book: state.book, major: "" };
+    state.categories.push(nc);
+    state.collapsed[nc.id] = false;
+    save(); renderList();
+  });
+});
 
-/* ---------- 項目シート ---------- */
+/* ---------- シート共通 ---------- */
 function openSheet(id){ $(id).classList.add("open"); }
 function closeSheet(id){ $(id).classList.remove("open"); }
 document.querySelectorAll("[data-close]").forEach(b => {
@@ -812,6 +1251,7 @@ document.querySelectorAll(".sheet").forEach(s => {
   s.addEventListener("click", e => { if(e.target === s) s.classList.remove("open"); });
 });
 
+/* ---------- 項目シート ---------- */
 function openItem(id){
   const it = findItem(id); if(!it) return;
   currentItemId = id; currentTag = "";
@@ -820,19 +1260,22 @@ function openItem(id){
   $("recText").value = "";
   renderItemSheet();
   openSheet("itemSheet");
+  $("itemSheet").querySelector(".panel").scrollTop = 0;
 }
 function renderItemSheet(){
   const it = findItem(currentItemId); if(!it) return;
+  $("itemPath").textContent = catPath(findCat(it.catId));
   $("itemTitle").textContent = it.text;
-  $("itemStatus").textContent = it.done ? ("覚えた：" + fmtDate(it.doneDate)) : "まだ覚えていない";
-  $("toggleDoneBtn").textContent = it.done ? "まだに戻す" : "覚えたにする";
-  const recs = [...it.records].sort((a,b) => a.date < b.date ? 1 : -1);
+  $("stYesBtn").classList.toggle("on", it.done);
+  $("stNoBtn").classList.toggle("on", !it.done);
+  $("itemStatus").textContent = it.done && it.doneDate ? "○にした日：" + fmtDate(it.doneDate) : "";
+  const recs = [...it.records].reverse().sort(byDateDesc);
   $("recordList").innerHTML = recs.length ? recs.map(r =>
     '<div class="record"><div class="r-head">'
     + (r.tag ? '<span class="tag-badge" data-tag="' + esc(r.tag) + '">' + esc(r.tag) + '</span>' : "")
     + esc(fmtDate(r.date))
     + '<button class="icon-btn r-del" data-rec-del="' + esc(r.id) + '">削除</button></div>'
-    + '<div class="r-txt">' + esc(r.text) + '</div></div>'
+    + (r.text ? '<div class="r-txt">' + esc(r.text) + '</div>' : "") + '</div>'
   ).join("") : '<div class="empty">まだ記録がありません</div>';
   $("recordList").querySelectorAll("[data-rec-del]").forEach(b => {
     b.addEventListener("click", () => {
@@ -842,11 +1285,13 @@ function renderItemSheet(){
     });
   });
 }
-$("toggleDoneBtn").addEventListener("click", () => {
-  const it = findItem(currentItemId); if(!it) return;
-  it.done = !it.done; it.doneDate = it.done ? todayStr() : "";
-  save(); renderItemSheet(); renderList();
-});
+function setCurrentDone(val){
+  const it = findItem(currentItemId); if(!it || it.done === val) return;
+  setDone(it, val); save(); renderItemSheet(); renderList();
+  toast(val ? "○ にしました" : "× に戻しました");
+}
+$("stYesBtn").addEventListener("click", () => setCurrentDone(true));
+$("stNoBtn").addEventListener("click", () => setCurrentDone(false));
 document.querySelectorAll("#tagChips .chip").forEach(c => {
   c.addEventListener("click", () => {
     const t = c.getAttribute("data-tag");
@@ -857,23 +1302,26 @@ document.querySelectorAll("#tagChips .chip").forEach(c => {
 $("addRecordBtn").addEventListener("click", () => {
   const it = findItem(currentItemId); if(!it) return;
   const text = $("recText").value.trim();
-  if(!text && !currentTag){ alert("メモを入力してください"); return; }
+  if(!text && !currentTag){ alert("段階を選ぶか、メモを入力してください"); return; }
   const recDate = $("recDate").value || todayStr();
-  it.records.push({ id: uid(), date: recDate, tag: currentTag, text });
-  if(currentTag === "一人でできた" && !it.done){
-    if(confirm("「一人でできた」の記録ですね。この項目を「覚えた」にしますか？")){
-      it.done = true; it.doneDate = recDate;
-    }
+  const tag = currentTag;
+  it.records.push({ id: uid(), date: recDate, tag, text });
+  if(tag === "一人でできた" && !it.done){
+    if(confirm("「一人でできた」の記録ですね。この項目を「○ できる」にしますか？")) setDone(it, true, recDate);
   }
-  save(); $("recText").value = ""; currentTag = "";
+  if(tag === "わからない"){
+    if(confirm("「わからない」の記録ですね。相談メモにも追加しますか？")) addConsultText(consultLabel(it) + (text ? "：" + text : ""));
+  }
+  save();
+  $("recText").value = ""; currentTag = "";
   document.querySelectorAll("#tagChips .chip").forEach(x => x.classList.remove("on"));
   renderItemSheet(); renderList();
+  toast("記録を追加しました");
 });
 $("addConsultFromItemBtn").addEventListener("click", () => {
   const it = findItem(currentItemId); if(!it) return;
-  state.consults.push({ id: uid(), text: it.text, done:false, created: todayStr() });
-  save(); closeSheet("itemSheet"); switchView("consult"); renderConsults();
-  alert("相談メモに追加しました");
+  addConsultText(consultLabel(it)); save();
+  toast("相談メモに追加しました");
 });
 $("editItemBtn").addEventListener("click", () => {
   const it = findItem(currentItemId); if(!it) return;
@@ -884,12 +1332,11 @@ $("editItemBtn").addEventListener("click", () => {
 function moveItem(dir){
   const it = findItem(currentItemId); if(!it) return;
   const arr = state.items.filter(i => i.catId === it.catId);
-  const pos = arr.indexOf(it);
-  const swap = arr[pos + dir];
-  if(!swap) return;
+  const swap = arr[arr.indexOf(it) + dir];
+  if(!swap){ toast(dir < 0 ? "いちばん上です" : "いちばん下です"); return; }
   const gi = state.items.indexOf(it), gj = state.items.indexOf(swap);
   state.items[gi] = swap; state.items[gj] = it;
-  save(); renderList();
+  save(); renderList(); toast(dir < 0 ? "上へ移動しました" : "下へ移動しました");
 }
 $("moveItemUpBtn").addEventListener("click", () => moveItem(-1));
 $("moveItemDownBtn").addEventListener("click", () => moveItem(1));
@@ -909,25 +1356,14 @@ function openTextSheet(title, initial, cb){
   openSheet("textSheet");
   setTimeout(() => $("textSheetInput").focus(), 60);
 }
-$("textSheetSaveBtn").addEventListener("click", () => {
+function submitTextSheet(){
   const v = $("textSheetInput").value;
   closeSheet("textSheet");
-  if(textSheetCb) textSheetCb(v);
-  textSheetCb = null;
-});
-$("addCategoryBtn").addEventListener("click", () => {
-  openTextSheet("カテゴリーを追加", "", text => {
-    if(!text.trim()) return;
-    const nc = { id: uid(), name: text.trim() };
-    state.categories.push(nc);
-    if(!state.collapsed) state.collapsed = {};
-    state.collapsed[nc.id] = false;
-    save(); renderList();
-  });
-});
-document.querySelectorAll("#filters button").forEach(b => {
-  b.addEventListener("click", () => { state.filter = b.getAttribute("data-f"); save(); renderList(); });
-});
+  const cb = textSheetCb; textSheetCb = null;
+  if(cb) cb(v);
+}
+$("textSheetSaveBtn").addEventListener("click", submitTextSheet);
+$("textSheetInput").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); submitTextSheet(); } });
 
 /* ---------- 面談 ---------- */
 function renderMeetingTab(){
@@ -941,7 +1377,7 @@ function renderMeetingTab(){
   $("prepIssue").value = state.prep.issue || "";
   $("prepChallenge").value = state.prep.challenge || "";
   $("prepAsk").value = state.prep.ask || "";
-  const list = [...state.meetings].sort((a,b) => a.date < b.date ? 1 : -1);
+  const list = [...state.meetings].sort(byDateDesc);
   $("meetingList").innerHTML = list.length ? list.map(m => {
     const gTotal = (m.goals || []).length;
     const gDone = (m.goals || []).filter(g => g.done).length;
@@ -957,7 +1393,7 @@ function renderMeetingTab(){
 }
 $("saveNextMeetingBtn").addEventListener("click", () => {
   state.nextMeetingDate = $("nextMeetingInput").value || "";
-  save(); renderMeetingTab(); renderBanner();
+  save(); renderMeetingTab(); renderBanner(); toast("面談日を設定しました");
 });
 [["prepDid","did"],["prepIssue","issue"],["prepChallenge","challenge"],["prepAsk","ask"]].forEach(([id, key]) => {
   $(id).addEventListener("input", () => { state.prep[key] = $(id).value; save(); });
@@ -969,7 +1405,7 @@ function goalRowHtml(text, id){
 }
 function bindGoalButtons(){
   $("mGoals").querySelectorAll(".m-goal-del").forEach(b => {
-    b.addEventListener("click", () => b.closest(".row-flex").remove());
+    b.onclick = () => b.closest(".row-flex").remove();
   });
 }
 $("addGoalBtn").addEventListener("click", () => {
@@ -988,7 +1424,6 @@ function openMeeting(id){
   $("mNextDate").value = m ? (m.nextDate || "") : addMonths($("mDate").value, 2);
   $("mGoals").innerHTML = (m && m.goals && m.goals.length ? m.goals : [{ text:"" }]).map(g => goalRowHtml(g.text, g.id)).join("");
   bindGoalButtons();
-  $("deleteMeetingBtn").classList.toggle("hidden", !m);
   const hasPrep = !!(m && m.prep && (m.prep.did || m.prep.issue || m.prep.challenge || m.prep.ask));
   $("mPrepView").classList.toggle("hidden", !hasPrep);
   if(hasPrep){
@@ -999,11 +1434,17 @@ function openMeeting(id){
   }
   $("mPrivateWrap").classList.add("hidden");
   $("showPrivateBtn").classList.remove("hidden");
+  $("deleteMeetingBtn").classList.toggle("hidden", !m);
   openSheet("meetingSheet");
+  $("meetingSheet").querySelector(".panel").scrollTop = 0;
 }
 $("addMeetingBtn").addEventListener("click", () => openMeeting(null));
 $("mDate").addEventListener("change", () => {
   if(!editingMeetingId) $("mNextDate").value = addMonths($("mDate").value, 2);
+});
+$("showPrivateBtn").addEventListener("click", () => {
+  $("mPrivateWrap").classList.remove("hidden");
+  $("showPrivateBtn").classList.add("hidden");
 });
 $("saveMeetingBtn").addEventListener("click", () => {
   const date = $("mDate").value || todayStr();
@@ -1027,43 +1468,63 @@ $("saveMeetingBtn").addEventListener("click", () => {
     rec.prep = old.prep;
     state.meetings = state.meetings.map(x => x.id === old.id ? rec : x);
   } else {
-    rec.prep = { did: state.prep.did, issue: state.prep.issue, challenge: state.prep.challenge, ask: state.prep.ask };
+    rec.prep = Object.assign(EMPTY_PREP(), state.prep);
     state.meetings.push(rec);
-    state.prep = { did:"", issue:"", challenge:"", ask:"" };
+    state.prep = EMPTY_PREP();
   }
   const newest = latestMeeting();
   if(rec.nextDate && newest && newest.id === rec.id) state.nextMeetingDate = rec.nextDate;
   save(); closeSheet("meetingSheet"); renderMeetingTab(); renderList();
-});
-$("showPrivateBtn").addEventListener("click", () => {
-  $("mPrivateWrap").classList.remove("hidden");
-  $("showPrivateBtn").classList.add("hidden");
+  toast(old ? "面談記録を更新しました" : "面談記録を保存しました（準備メモはこの記録に移しました）");
 });
 $("deleteMeetingBtn").addEventListener("click", () => {
   if(!editingMeetingId) return;
   if(!confirm("この面談記録を削除しますか？")) return;
+  const m = state.meetings.find(x => x.id === editingMeetingId);
+  // 準備メモが空なら、削除する記録の準備メモを戻す（消えないように）
+  if(m && m.prep && !Object.values(state.prep).some(v => v) && Object.values(m.prep).some(v => v)){
+    state.prep = Object.assign(EMPTY_PREP(), m.prep);
+  }
   state.meetings = state.meetings.filter(x => x.id !== editingMeetingId);
   save(); closeSheet("meetingSheet"); renderMeetingTab(); renderList();
 });
 
 /* ---------- まとめ画面 ---------- */
+function progRow(label, d, t, sub){
+  return '<div class="prog' + (sub ? " sub" : "") + '"><div class="row-flex"><span>' + esc(label) + '</span><span class="fix muted">○ ' + d + '/' + t + '（' + pct(d, t) + '%）</span></div>'
+    + '<div class="mini-bar" style="margin:4px 0 0;"><i style="width:' + (t ? d/t*100 : 0) + '%"></i></div></div>';
+}
 $("openSummaryBtn").addEventListener("click", () => {
   const last = prevMeeting();
   const since = last ? last.date : "";
   const learned = state.items.filter(i => i.done && i.doneDate && (!since || i.doneDate > since));
   const total = state.items.length, done = state.items.filter(i => i.done).length;
   let h = '<div class="muted">' + (since ? esc(fmtDate(since)) + "の面談から今日まで" : "これまでに") + '</div>'
-    + '<div style="margin:6px 0 2px;">覚えた項目 <span class="summary-big">' + learned.length + '</span> 件</div>'
-    + '<div class="muted">全体では ' + done + '/' + total + ' 件</div>';
+    + '<div style="margin:6px 0 2px;">○になった項目 <span class="summary-big">' + learned.length + '</span> 件</div>'
+    + '<div class="muted">全体では ○ ' + done + '/' + total + ' 件</div>';
   if(learned.length){
-    h += '<h3>覚えた項目</h3>' + learned.map(i => '<div>・' + esc(i.text) + '（' + esc(fmtDate(i.doneDate)) + '）</div>').join("");
+    h += '<h3>○になった項目</h3>';
+    for(const b of BOOKS){
+      const ids = new Set(bookCats(b.key).map(c => c.id));
+      const list = learned.filter(i => ids.has(i.catId));
+      if(!list.length) continue;
+      h += '<div class="sum-book">' + esc(b.name) + '</div>' + list.map(i => '<div>・' + esc(i.text) + '（' + esc(fmtMD(i.doneDate)) + '）</div>').join("");
+    }
   }
-  h += '<h3>カテゴリーごとの進み具合</h3>';
-  for(const cat of state.categories){
-    const items = catItems(cat.id);
-    const d = items.filter(i => i.done).length;
-    h += '<div style="margin-bottom:8px;"><div class="row-flex"><span>' + esc(cat.name) + '</span><span class="fix muted">' + d + '/' + items.length + '</span></div>'
-      + '<div class="mini-bar" style="margin:4px 0 0;"><i style="width:' + (items.length ? d/items.length*100 : 0) + '%"></i></div></div>';
+  h += '<h3>進み具合</h3>';
+  for(const b of BOOKS){
+    const its = bookItems(b.key);
+    h += progRow(b.name, its.filter(i => i.done).length, its.length, false);
+    if(b.key === "eval"){
+      for(const major of majorsOf("eval")){
+        const mi = itemsOfCats(bookCats("eval").filter(c => (c.major || "") === major));
+        h += progRow(major || OTHER_MAJOR, mi.filter(i => i.done).length, mi.length, true);
+      }
+    }
+  }
+  const unclear = state.items.filter(i => !i.done && (latestRecord(i) || {}).tag === "わからない");
+  if(unclear.length){
+    h += '<h3>「わからない」になっている項目</h3>' + unclear.map(i => '<div>・' + esc(consultLabel(i)) + '</div>').join("");
   }
   const todayRec = state.meetings.find(m => m.date === todayStr());
   const p = (todayRec && todayRec.prep) ? todayRec.prep : state.prep;
@@ -1073,8 +1534,7 @@ $("openSummaryBtn").addEventListener("click", () => {
     + '<div style="margin-top:8px;"><b>③ 次の2ヶ月で挑戦したいこと</b></div><div class="kv">' + esc(p.challenge || "（未記入）") + '</div>'
     + '<div style="margin-top:8px;"><b>④ 相談・お願いしたいこと</b></div><div class="kv">' + esc(p.ask || "（未記入）") + '</div>';
   if(last && last.goals && last.goals.length){
-    h += '<h3>前回決めた目標の達成状況</h3>' + last.goals.map(g =>
-      '<div>' + (g.done ? "☑" : "☐") + ' ' + esc(g.text) + '</div>').join("");
+    h += '<h3>前回決めた目標の達成状況</h3>' + last.goals.map(g => '<div>' + (g.done ? "☑" : "☐") + ' ' + esc(g.text) + '</div>').join("");
   }
   const unasked = state.consults.filter(c => !c.done);
   h += '<h3>まだ相談していないこと</h3>' + (unasked.length
@@ -1082,6 +1542,7 @@ $("openSummaryBtn").addEventListener("click", () => {
     : '<div class="muted">ありません</div>');
   $("summaryBody").innerHTML = h;
   openSheet("summarySheet");
+  $("summarySheet").querySelector(".panel").scrollTop = 0;
 });
 
 /* ---------- 相談メモ ---------- */
@@ -1109,14 +1570,15 @@ function renderConsults(){
 function addConsult(){
   const v = $("consultInput").value.trim();
   if(!v) return;
-  state.consults.push({ id: uid(), text: v, done:false, created: todayStr() });
+  addConsultText(v);
   $("consultInput").value = "";
-  save(); renderConsults();
+  save();
 }
 $("addConsultBtn").addEventListener("click", addConsult);
-$("consultInput").addEventListener("keydown", e => { if(e.key === "Enter") addConsult(); });
+$("consultInput").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) addConsult(); });
 
 /* ---------- 育成計画 ---------- */
+const planEdit = {};
 function renderPlan(){
   $("startDateInput").value = state.startDate || "";
   const dc = $("dayCount");
@@ -1128,66 +1590,71 @@ function renderPlan(){
   let h = "";
   for(const ph of SEED_PLAN){
     const items = state.plan[ph.key] || [];
+    const editing = !!planEdit[ph.key];
     const target = state.startDate ? addDays(state.startDate, ph.days - 1) : "";
     const d = items.filter(i => i.done).length;
-    h += '<div class="card"><div class="plan-phase">' + esc(ph.title) + '</div>'
+    h += '<div class="card"><div class="plan-head"><div class="plan-phase">' + esc(ph.title) + '</div>'
+      + '<button class="icon-btn" data-plan-mode="' + esc(ph.key) + '">' + (editing ? "完了" : "編集") + '</button></div>'
       + '<h2 style="margin-top:2px;">' + (target ? "目安：" + esc(fmtDate(target)) + "まで" : "着任日を設定すると目安日が出ます")
       + ' <span class="muted">' + d + '/' + items.length + '</span></h2>';
-    items.forEach((it, idx) => {
-      h += '<div class="list-row"><input type="checkbox" data-plan="' + esc(ph.key + ":" + it.id) + '"' + (it.done ? " checked" : "") + '>'
+    items.forEach(it => {
+      const k = esc(ph.key + ":" + it.id);
+      h += '<div class="list-row"><input type="checkbox" data-plan="' + k + '"' + (it.done ? " checked" : "") + '>'
         + '<div class="grow"><div class="' + (it.done ? "done-txt" : "") + '">' + esc(it.text) + '</div>'
-        + '<textarea class="memo-small" data-plan-memo="' + esc(ph.key + ":" + it.id) + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea>'
-        + '<div class="row-flex" style="margin-top:6px;"><button class="btn sub fix" data-plan-edit="' + esc(ph.key + ":" + it.id) + '">文言を編集</button><button class="btn danger fix" data-plan-del="' + esc(ph.key + ":" + it.id) + '">削除</button></div></div></div>';
+        + '<textarea class="memo-small" data-plan-memo="' + k + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea>'
+        + (editing ? '<div class="plan-tools"><button class="btn sub small" data-plan-edit="' + k + '">文言を編集</button><button class="btn danger small" data-plan-del="' + k + '">削除</button></div>' : "")
+        + '</div></div>';
     });
-    h += '<button class="add-btn" data-plan-add="' + esc(ph.key) + '">＋ 項目を追加</button></div>';
+    if(!items.length) h += '<div class="empty">項目がありません</div>';
+    if(editing) h += '<button class="add-btn" data-plan-add="' + esc(ph.key) + '">＋ 項目を追加</button>';
+    h += '</div>';
   }
   $("planList").innerHTML = h;
-  $("planList").querySelectorAll("input[data-plan]").forEach(cb => {
-    cb.addEventListener("change", () => {
-      const [key, id] = cb.getAttribute("data-plan").split(":");
-      const it = (state.plan[key] || []).find(x => x.id === id);
-      if(it){ it.done = cb.checked; save(); renderPlan(); }
-    });
-  });
-  $("planList").querySelectorAll("textarea[data-plan-memo]").forEach(ta => {
-    ta.addEventListener("input", () => {
-      const [key, id] = ta.getAttribute("data-plan-memo").split(":");
-      const it = (state.plan[key] || []).find(x => x.id === id);
-      if(it){ it.memo = ta.value; save(); }
-    });
-  });
-  $("planList").querySelectorAll("[data-plan-edit]").forEach(b => {
-    b.addEventListener("click", () => {
-      const [key, id] = b.getAttribute("data-plan-edit").split(":");
-      const it = (state.plan[key] || []).find(x => x.id === id); if(!it) return;
-      openTextSheet("項目を編集", it.text, text => {
-        if(text.trim()){ it.text = text.trim(); save(); renderPlan(); }
-      });
-    });
-  });
-  $("planList").querySelectorAll("[data-plan-del]").forEach(b => {
-    b.addEventListener("click", () => {
-      const [key, id] = b.getAttribute("data-plan-del").split(":");
-      if(!confirm("この項目を削除しますか？")) return;
-      state.plan[key] = (state.plan[key] || []).filter(x => x.id !== id);
+}
+function planItemOf(attr){
+  const [key, id] = attr.split(":");
+  return { key, it: (state.plan[key] || []).find(x => x.id === id) };
+}
+$("planList").addEventListener("change", e => {
+  const cb = e.target.closest("input[data-plan]"); if(!cb) return;
+  const { it } = planItemOf(cb.getAttribute("data-plan"));
+  if(it){ it.done = cb.checked; save(); renderPlan(); }
+});
+$("planList").addEventListener("input", e => {
+  const ta = e.target.closest("textarea[data-plan-memo]"); if(!ta) return;
+  const { it } = planItemOf(ta.getAttribute("data-plan-memo"));
+  if(it){ it.memo = ta.value; save(); }
+});
+$("planList").addEventListener("click", e => {
+  const mode = e.target.closest("[data-plan-mode]");
+  if(mode){ const k = mode.getAttribute("data-plan-mode"); planEdit[k] = !planEdit[k]; renderPlan(); return; }
+  const ed = e.target.closest("[data-plan-edit]");
+  if(ed){
+    const { it } = planItemOf(ed.getAttribute("data-plan-edit")); if(!it) return;
+    openTextSheet("項目を編集", it.text, text => { if(text.trim()){ it.text = text.trim(); save(); renderPlan(); } });
+    return;
+  }
+  const del = e.target.closest("[data-plan-del]");
+  if(del){
+    const { key, it } = planItemOf(del.getAttribute("data-plan-del")); if(!it) return;
+    if(!confirm("「" + it.text + "」を削除しますか？")) return;
+    state.plan[key] = state.plan[key].filter(x => x.id !== it.id);
+    save(); renderPlan(); return;
+  }
+  const add = e.target.closest("[data-plan-add]");
+  if(add){
+    const key = add.getAttribute("data-plan-add");
+    openTextSheet("項目を追加", "", text => {
+      if(!text.trim()) return;
+      if(!Array.isArray(state.plan[key])) state.plan[key] = [];
+      state.plan[key].push({ id: uid(), text: text.trim(), done:false, memo:"" });
       save(); renderPlan();
     });
-  });
-  $("planList").querySelectorAll("[data-plan-add]").forEach(b => {
-    b.addEventListener("click", () => {
-      const key = b.getAttribute("data-plan-add");
-      openTextSheet("項目を追加", "", text => {
-        if(!text.trim()) return;
-        if(!Array.isArray(state.plan[key])) state.plan[key] = [];
-        state.plan[key].push({ id: uid(), text: text.trim(), done:false, memo:"" });
-        save(); renderPlan();
-      });
-    });
-  });
-}
+  }
+});
 $("saveStartDateBtn").addEventListener("click", () => {
   state.startDate = $("startDateInput").value || "";
-  save(); renderPlan();
+  save(); renderPlan(); toast("着任日を設定しました");
 });
 
 /* ---------- タブ切り替え ---------- */
@@ -1201,19 +1668,19 @@ document.querySelectorAll("#tabNav button").forEach(b => {
 });
 
 /* ---------- バックアップ ---------- */
-function markExported(){ state.lastExportDate = todayStr(); save(); renderBackupInfo(); }
+function markExported(){ state.lastExportDate = todayStr(); save(); renderBackupInfo(); toast("書き出しました"); }
 $("exportBtn").addEventListener("click", () => {
-  const data = JSON.stringify({ app:"daiko-note", version:1, exportedAt: todayStr(), state }, null, 2);
+  const data = JSON.stringify({ app:"daiko-note", version:SEED_VERSION, exportedAt: todayStr(), state }, null, 2);
   const filename = "daiko-note-backup-" + todayStr().replace(/-/g, "") + ".json";
-  const file = new File([data], filename, { type:"application/json" });
-  if(navigator.canShare && navigator.canShare({ files: [file] })){
+  let file = null;
+  try{ file = new File([data], filename, { type:"application/json" }); }catch(e){ file = null; }
+  if(file && navigator.canShare && navigator.canShare({ files: [file] })){
     navigator.share({ files: [file] }).then(markExported).catch(() => {});
   } else {
     const blob = new Blob([data], { type:"application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
+    a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     markExported();
@@ -1230,10 +1697,10 @@ $("importFile").addEventListener("change", e => {
       if(!st || !Array.isArray(st.categories) || !Array.isArray(st.items)) throw new Error("bad format");
       if(!confirm("今のデータを、バックアップの内容で上書きしますか？")){ e.target.value = ""; return; }
       state = normalizeState(st);
-      migrateSeedTexts(state);
+      migrate(state);
       save();
-      renderList(); renderMeetingTab(); renderConsults(); renderPlan();
-      alert("読み込みました");
+      renderAll();
+      toast("読み込みました");
     }catch(err){ alert("読み込めませんでした。バックアップファイルを選んでください"); }
     e.target.value = "";
   };
@@ -1241,14 +1708,15 @@ $("importFile").addEventListener("change", e => {
 });
 
 /* ---------- 初期化 ---------- */
+function renderAll(){ renderList(); renderMeetingTab(); renderConsults(); renderPlan(); }
+save();
+renderAll();
 try{
   if(navigator.storage && navigator.storage.persist){
     const pr = navigator.storage.persist();
     if(pr && pr.catch) pr.catch(() => {});
   }
 }catch(e){}
-save();
-renderList(); renderMeetingTab(); renderConsults(); renderPlan();
 </script>
 </body>
 </html>
