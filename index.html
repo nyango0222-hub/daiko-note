@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="代行ノート">
+<meta name="theme-color" content="#2e7d6b">
 <title>店長代行 覚えることリスト</title>
 <style>
 :root{
@@ -161,6 +164,8 @@ label.f{display:block; font-size:13.5px; color:var(--sub); margin:12px 0 4px;}
 .meeting-card:active{background:var(--main-soft);}
 .plan-phase{font-size:13px; font-weight:700; color:var(--main); letter-spacing:.04em;}
 textarea.memo-small{min-height:52px; font-size:14.5px;}
+.cat-head{cursor:pointer;}
+.cat-head .chev{color:var(--sub); font-size:13px;}
 .hidden{display:none !important;}
 </style>
 </head>
@@ -175,6 +180,8 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
 <main>
   <!-- リスト -->
   <section class="view active" id="view-list">
+    <div id="standaloneBanner"></div>
+    <div id="backupBanner"></div>
     <div id="meetingBanner"></div>
     <div id="homeGoals"></div>
     <div class="filters" id="filters">
@@ -191,6 +198,7 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
         <button class="btn sub fix" id="exportBtn">書き出す</button>
         <button class="btn sub fix" id="importBtn">読み込む</button>
       </div>
+      <div class="muted" id="lastExportInfo" style="margin-top:8px;"></div>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     </div>
   </section>
@@ -301,6 +309,13 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
       <h2 id="meetingFormTitle">面談の記録</h2>
       <label class="f">面談日</label>
       <input type="date" id="mDate">
+      <div id="mPrepView" class="hidden" style="margin-top:12px;">
+        <h3 style="margin:0 0 6px;">この面談の準備メモ</h3>
+        <div><b>① できたこと・成長</b></div><div class="kv" id="mPrepDid"></div>
+        <div style="margin-top:6px;"><b>② うまくいかなかったこと・課題</b></div><div class="kv" id="mPrepIssue"></div>
+        <div style="margin-top:6px;"><b>③ 次の2ヶ月で挑戦したいこと</b></div><div class="kv" id="mPrepChallenge"></div>
+        <div style="margin-top:6px;"><b>④ 相談・お願いしたいこと</b></div><div class="kv" id="mPrepAsk"></div>
+      </div>
       <label class="f">店長から：良かった点</label>
       <textarea id="mGood"></textarea>
       <label class="f">店長から：期待・課題</label>
@@ -310,8 +325,11 @@ textarea.memo-small{min-height:52px; font-size:14.5px;}
       <button class="btn sub" id="addGoalBtn" style="margin-top:8px;">＋ 目標を追加</button>
       <label class="f">お互いの約束</label>
       <textarea id="mPromise"></textarea>
-      <label class="f">自分だけのメモ</label>
-      <textarea id="mPrivate"></textarea>
+      <button class="btn sub block" id="showPrivateBtn" style="margin-top:14px;">自分だけのメモを表示</button>
+      <div id="mPrivateWrap" class="hidden">
+        <label class="f">自分だけのメモ</label>
+        <textarea id="mPrivate"></textarea>
+      </div>
       <label class="f">次回の面談予定日</label>
       <input type="date" id="mNextDate">
       <button class="btn block" id="saveMeetingBtn">保存する</button>
@@ -375,6 +393,7 @@ function fmtDate(s){
   const w = ["日","月","火","水","木","金","土"][d.getDay()];
   return (d.getMonth()+1)+"/"+d.getDate()+"（"+w+"）";
 }
+function fmtMD(s){ const d = parseDate(s); if(!d) return ""; return (d.getMonth()+1) + "/" + d.getDate(); }
 function addDays(s, n){ const d = parseDate(s); if(!d) return ""; d.setDate(d.getDate()+n);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function addMonths(s, n){ const d = parseDate(s); if(!d) return "";
@@ -393,70 +412,70 @@ const SEED_CATEGORIES = [
     "粗利率を計算できる",
     "部門別の売上構成比と粗利率を読める",
     "売上の増減を「客数」と「客単価」に分けて説明できる",
-    "人時と人時生産性の意味がわかる",
+    "人時と人時生産性の意味を説明できる",
     "月次の実績から課題を2〜3つ挙げられる",
     "改善計画（何を・いつまでに・誰が）を作れる"
   ]],
   ["1日の運営", [
-    "開店前に確認することがわかる",
-    "閉店・締め作業の流れがわかる",
-    "レジ精算・両替・入金など、お金の管理の手順がわかる",
-    "鍵・金庫・セキュリティの管理ルールがわかる",
+    "開店前の確認を一人でできる",
+    "閉店・締め作業を一人でできる",
+    "レジ精算・両替・入金など、お金の管理を手順どおりにできる",
+    "鍵・金庫・セキュリティの管理ルールを説明できる",
     "「自分で判断してよいこと」と「必ず相談すること」の区別がつく",
-    "店長・支社への報告・連絡のタイミングと方法がわかる",
-    "緊急時の連絡先（警察・消防・設備業者など）がわかる"
+    "店長・支社へ、適切なタイミングと方法で報告・連絡できる",
+    "緊急時の連絡先（警察・消防・設備業者など）を言える"
   ]],
   ["発注・在庫", [
-    "自動発注の仕組みと、発注を修正するときの考え方がわかる",
-    "欠品チェックのルール（実施時間・POP）がわかる",
-    "チラシ・特売商品の発注量の決め方がわかる",
-    "在庫が多すぎる商品・動かない商品の見つけ方と対処がわかる",
-    "棚卸の流れがわかる",
-    "返品・廃棄の手順がわかる"
+    "自動発注の仕組みと、発注を修正するときの考え方を説明できる",
+    "欠品チェックをルール（実施時間・POP）どおりにできる",
+    "チラシ・特売商品の発注量を決められる",
+    "在庫が多すぎる商品・動かない商品を見つけて対処できる",
+    "棚卸の流れを説明できる",
+    "返品・廃棄を手順どおりにできる"
   ]],
   ["人・シフト", [
-    "勤務割（シフト）の作成ルール（時間帯ごとの必要人数など）がわかる",
-    "月の人時の考え方と、多い・少ないときの調整のしかたがわかる",
-    "急な欠勤が出たときの対応がわかる",
+    "勤務割（シフト）の作成ルール（時間帯ごとの必要人数など）を説明できる",
+    "月の人時を考えて、多い・少ないときの調整ができる",
+    "急な欠勤が出たときに一人で対応できる",
     "スタッフへの指示を「目的・期限・確認」をつけて出せる",
     "新人・後輩に作業を教えられる（見せる→一緒にやる→任せる）",
     "スタッフの良いところを伝える声かけができる"
   ]],
   ["売場・販促", [
-    "売場づくりの基本（フェイス・前出し・POP・エンド）がわかる",
+    "売場づくりの基本（フェイス・前出し・POP・エンド）を実践できる",
     "カテゴリー指示書を確認して売場に反映できる",
-    "チラシ・特売の準備の流れがわかる",
+    "チラシ・特売の準備を流れどおりにできる",
     "実施中のコンクールの対象商品・目標・実績を説明できる",
     "コンクールの目標をスタッフに共有し、進捗を掲示できる",
     "コンクールの結果を振り返り、良かった点・改善点をまとめられる"
   ]],
   ["医薬品・ヘルシー", [
-    "第1類・第2類・第3類医薬品の違いと販売ルールがわかる",
-    "要指導医薬品・濫用のおそれのある医薬品の販売ルールがわかる",
+    "第1類・第2類・第3類医薬品の違いと販売ルールを説明できる",
+    "要指導医薬品・濫用のおそれのある医薬品の販売ルールを説明できる",
     "接客で確認すること（誰が使うか・症状・併用薬・妊娠授乳・アレルギー）を聞ける",
-    "受診をすすめる目安がわかる",
-    "かぜ薬の主な種類と選び方がわかる",
-    "解熱鎮痛薬の主な種類と選び方がわかる",
-    "胃腸薬の主な種類と選び方がわかる",
-    "目薬・皮膚の薬の主な種類と選び方がわかる",
-    "アレルギー（鼻炎）薬の主な種類と選び方がわかる",
-    "ヘルシー部門の売場配置と売上上位の商品がわかる"
+    "受診をすすめる目安を説明できる",
+    "かぜ薬の主な種類と選び方を説明できる",
+    "解熱鎮痛薬の主な種類と選び方を説明できる",
+    "胃腸薬の主な種類と選び方を説明できる",
+    "目薬・皮膚の薬の主な種類と選び方を説明できる",
+    "アレルギー（鼻炎）薬の主な種類と選び方を説明できる",
+    "ヘルシー部門の売場配置と売上上位の商品を説明できる"
   ]],
   ["お客様対応", [
-    "クレーム対応の基本の流れ（聞く→お詫び→確認→対応→報告）がわかる",
+    "クレーム対応の基本の流れ（聞く→お詫び→確認→対応→報告）を説明できる",
     "返品・交換のルールとレジでの返品操作ができる",
-    "お客様のけが・急病のときの対応がわかる",
-    "万引き・不審者への対応ルールがわかる",
-    "地震・火災など災害時の対応（避難誘導・連絡）がわかる",
+    "お客様のけが・急病のときに対応できる",
+    "万引き・不審者への対応ルールを説明できる",
+    "地震・火災など災害時の対応（避難誘導・連絡）を説明できる",
     "事故・トラブルの報告書を書ける"
   ]],
   ["苦手・未経験の部門", [
-    "日配の発注と、鮮度・値引きのルールがわかる",
-    "制度（制度化粧品）の売場の仕組みと主なブランドがわかる",
-    "青果の作業の流れと鮮度管理がわかる",
-    "ベーカリーの作業の流れと、廃棄・値引きのルールがわかる",
-    "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場がわかる",
-    "介護の主力商品（大人用おむつ・介護食など）と売場がわかる"
+    "日配の発注ができて、鮮度・値引きのルールを説明できる",
+    "制度（制度化粧品）の売場の仕組みと主なブランドを説明できる",
+    "青果の作業の流れと鮮度管理を説明できる",
+    "ベーカリーの作業の流れと、廃棄・値引きのルールを説明できる",
+    "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場を説明できる",
+    "介護の主力商品（大人用おむつ・介護食など）と売場を説明できる"
   ]]
   ,["基本業務", [
     "オービックエラーリストと承認のやり方",
@@ -520,18 +539,64 @@ const SEED_PLAN = [
   ]}
 ];
 
+const SEED_TEXT_V2 = {
+  "人時と人時生産性の意味がわかる": "人時と人時生産性の意味を説明できる",
+  "開店前に確認することがわかる": "開店前の確認を一人でできる",
+  "閉店・締め作業の流れがわかる": "閉店・締め作業を一人でできる",
+  "レジ精算・両替・入金など、お金の管理の手順がわかる": "レジ精算・両替・入金など、お金の管理を手順どおりにできる",
+  "鍵・金庫・セキュリティの管理ルールがわかる": "鍵・金庫・セキュリティの管理ルールを説明できる",
+  "店長・支社への報告・連絡のタイミングと方法がわかる": "店長・支社へ、適切なタイミングと方法で報告・連絡できる",
+  "緊急時の連絡先（警察・消防・設備業者など）がわかる": "緊急時の連絡先（警察・消防・設備業者など）を言える",
+  "自動発注の仕組みと、発注を修正するときの考え方がわかる": "自動発注の仕組みと、発注を修正するときの考え方を説明できる",
+  "欠品チェックのルール（実施時間・POP）がわかる": "欠品チェックをルール（実施時間・POP）どおりにできる",
+  "チラシ・特売商品の発注量の決め方がわかる": "チラシ・特売商品の発注量を決められる",
+  "在庫が多すぎる商品・動かない商品の見つけ方と対処がわかる": "在庫が多すぎる商品・動かない商品を見つけて対処できる",
+  "棚卸の流れがわかる": "棚卸の流れを説明できる",
+  "返品・廃棄の手順がわかる": "返品・廃棄を手順どおりにできる",
+  "勤務割（シフト）の作成ルール（時間帯ごとの必要人数など）がわかる": "勤務割（シフト）の作成ルール（時間帯ごとの必要人数など）を説明できる",
+  "月の人時の考え方と、多い・少ないときの調整のしかたがわかる": "月の人時を考えて、多い・少ないときの調整ができる",
+  "急な欠勤が出たときの対応がわかる": "急な欠勤が出たときに一人で対応できる",
+  "売場づくりの基本（フェイス・前出し・POP・エンド）がわかる": "売場づくりの基本（フェイス・前出し・POP・エンド）を実践できる",
+  "チラシ・特売の準備の流れがわかる": "チラシ・特売の準備を流れどおりにできる",
+  "第1類・第2類・第3類医薬品の違いと販売ルールがわかる": "第1類・第2類・第3類医薬品の違いと販売ルールを説明できる",
+  "要指導医薬品・濫用のおそれのある医薬品の販売ルールがわかる": "要指導医薬品・濫用のおそれのある医薬品の販売ルールを説明できる",
+  "受診をすすめる目安がわかる": "受診をすすめる目安を説明できる",
+  "かぜ薬の主な種類と選び方がわかる": "かぜ薬の主な種類と選び方を説明できる",
+  "解熱鎮痛薬の主な種類と選び方がわかる": "解熱鎮痛薬の主な種類と選び方を説明できる",
+  "胃腸薬の主な種類と選び方がわかる": "胃腸薬の主な種類と選び方を説明できる",
+  "目薬・皮膚の薬の主な種類と選び方がわかる": "目薬・皮膚の薬の主な種類と選び方を説明できる",
+  "アレルギー（鼻炎）薬の主な種類と選び方がわかる": "アレルギー（鼻炎）薬の主な種類と選び方を説明できる",
+  "ヘルシー部門の売場配置と売上上位の商品がわかる": "ヘルシー部門の売場配置と売上上位の商品を説明できる",
+  "クレーム対応の基本の流れ（聞く→お詫び→確認→対応→報告）がわかる": "クレーム対応の基本の流れ（聞く→お詫び→確認→対応→報告）を説明できる",
+  "お客様のけが・急病のときの対応がわかる": "お客様のけが・急病のときに対応できる",
+  "万引き・不審者への対応ルールがわかる": "万引き・不審者への対応ルールを説明できる",
+  "地震・火災など災害時の対応（避難誘導・連絡）がわかる": "地震・火災など災害時の対応（避難誘導・連絡）を説明できる",
+  "日配の発注と、鮮度・値引きのルールがわかる": "日配の発注ができて、鮮度・値引きのルールを説明できる",
+  "制度（制度化粧品）の売場の仕組みと主なブランドがわかる": "制度（制度化粧品）の売場の仕組みと主なブランドを説明できる",
+  "青果の作業の流れと鮮度管理がわかる": "青果の作業の流れと鮮度管理を説明できる",
+  "ベーカリーの作業の流れと、廃棄・値引きのルールがわかる": "ベーカリーの作業の流れと、廃棄・値引きのルールを説明できる",
+  "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場がわかる": "ベビーの主力商品（おむつ・ミルク・ベビーフード）と売場を説明できる",
+  "介護の主力商品（大人用おむつ・介護食など）と売場がわかる": "介護の主力商品（大人用おむつ・介護食など）と売場を説明できる"
+};
+function migrateSeedTexts(s){
+  if(!s || (typeof s.seedVersion === "number" && s.seedVersion >= 2)) return;
+  (s.items || []).forEach(it => { if(SEED_TEXT_V2[it.text]) it.text = SEED_TEXT_V2[it.text]; });
+  s.seedVersion = 2;
+}
+
 function seedState(){
   const st = {
     categories: [], items: [], consults: [], reflections: [], meetings: [],
     prep: { did:"", issue:"", challenge:"", ask:"" },
     nextMeetingDate: "", startDate: "", filter: "all",
-    plan: {}
+    plan: {}, seedVersion: 2, lastExportDate: "", collapsed: {}
   };
   for(const [name, texts] of SEED_CATEGORIES){
     const cid = uid();
     st.categories.push({ id: cid, name });
     for(const t of texts) st.items.push({ id: uid(), catId: cid, text: t, done:false, doneDate:"", records: [] });
   }
+  for(const c of st.categories) st.collapsed[c.id] = true;
   for(const ph of SEED_PLAN){
     st.plan[ph.key] = ph.items.map(t => ({ id: uid(), text: t, done:false, memo:"" }));
   }
@@ -551,6 +616,12 @@ function normalizeState(st){
   s.items.forEach(i => { if(!Array.isArray(i.records)) i.records = []; });
   s.meetings.forEach(m => { if(!Array.isArray(m.goals)) m.goals = []; });
   if(!["all","todo","done"].includes(s.filter)) s.filter = "all";
+  s.seedVersion = (typeof st.seedVersion === "number") ? st.seedVersion : 1;
+  if(typeof s.lastExportDate !== "string") s.lastExportDate = "";
+  if(!st.collapsed || typeof st.collapsed !== "object"){
+    s.collapsed = {};
+    s.categories.forEach(c => { s.collapsed[c.id] = true; });
+  }
   return s;
 }
 let state;
@@ -558,6 +629,7 @@ try{
   const raw = localStorage.getItem(LS_KEY);
   state = raw ? normalizeState(JSON.parse(raw)) : seedState();
 }catch(e){ state = seedState(); }
+migrateSeedTexts(state);
 let saveWarned = false;
 function save(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
@@ -572,6 +644,11 @@ function findItem(id){ return state.items.find(i => i.id === id); }
 function latestMeeting(){
   if(!state.meetings.length) return null;
   return [...state.meetings].sort((a,b) => a.date < b.date ? 1 : -1)[0];
+}
+function prevMeeting(){
+  const t = todayStr();
+  return [...state.meetings].filter(m => m.date < t)
+    .sort((a,b) => a.date < b.date ? 1 : -1)[0] || null;
 }
 
 /* ---------- リスト ---------- */
@@ -596,6 +673,18 @@ function renderBanner(){
   } else { el.innerHTML = ""; }
 }
 
+function renderStandaloneBanner(){
+  const el = $("standaloneBanner");
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  el.innerHTML = standalone ? "" : '<div class="banner">ホーム画面に追加して使ってください（共有ボタン→ホーム画面に追加）。Safariで使うと、しばらく開かないとデータが消えることがあります。Safariとホーム画面のデータは別々です。Safariで入力したデータは『書き出す』→ホーム画面版で『読み込む』で移せます</div>';
+}
+function renderBackupInfo(){
+  const info = $("lastExportInfo");
+  if(info) info.textContent = state.lastExportDate ? "最後に書き出した日：" + fmtMD(state.lastExportDate) : "まだ書き出していません";
+  const b = $("backupBanner");
+  const due = !state.lastExportDate || (diffDays(state.lastExportDate, todayStr()) >= 30);
+  b.innerHTML = due ? '<div class="banner">💾 <b>バックアップを書き出しましょう</b>（リスト画面の下の「書き出す」ボタンから保存できます）</div>' : "";
+}
 function renderHomeGoals(){
   const el = $("homeGoals");
   const m = latestMeeting();
@@ -615,7 +704,7 @@ function renderHomeGoals(){
 }
 
 function renderList(){
-  renderOverall(); renderBanner(); renderHomeGoals();
+  renderOverall(); renderStandaloneBanner(); renderBackupInfo(); renderBanner(); renderHomeGoals();
   document.querySelectorAll("#filters button").forEach(b => {
     b.classList.toggle("on", b.getAttribute("data-f") === state.filter);
   });
@@ -626,21 +715,24 @@ function renderList(){
     const done = items.filter(i => i.done).length;
     const visible = items.filter(i =>
       state.filter === "all" ? true : state.filter === "done" ? i.done : !i.done);
-    h += '<div class="cat-head"><h2>' + esc(cat.name) + '</h2>'
+    const collapsed = !!(state.collapsed && state.collapsed[cat.id]);
+    h += '<div class="cat-head" data-cat-head="' + esc(cat.id) + '"><h2>' + esc(cat.name) + '</h2>'
       + '<span class="cnt">覚えた ' + done + '/' + items.length + '</span>'
+      + '<span class="chev">' + (collapsed ? "▸" : "▾") + '</span>'
       + '<button class="icon-btn" data-cat-menu="' + esc(cat.id) + '">⋯</button></div>'
       + '<div class="mini-bar"><i style="width:' + (items.length ? done/items.length*100 : 0) + '%"></i></div>';
-    if(!visible.length) h += '<div class="empty">表示する項目がありません</div>';
-    for(const it of visible){
+    if(!collapsed && !visible.length) h += '<div class="empty">表示する項目がありません</div>';
+    for(const it of (collapsed ? [] : visible)){
+      const latestRec = it.records.length ? [...it.records].reverse().sort((a,b) => a.date < b.date ? 1 : -1)[0] : null;
       h += '<div class="item' + (it.done ? " done-item" : "") + '">'
         + '<input type="checkbox" data-item-check="' + esc(it.id) + '"' + (it.done ? " checked" : "") + '>'
         + '<div class="body" data-item-open="' + esc(it.id) + '"><div class="txt">' + esc(it.text) + '</div>'
         + '<div class="meta">'
         + (it.done && it.doneDate ? "覚えた：" + esc(fmtDate(it.doneDate)) + "　" : "")
-        + (it.records.length ? '<span class="rec">記録 ' + it.records.length + '件</span>' : "記録なし")
+        + (latestRec ? (latestRec.tag ? '<span class="tag-badge" data-tag="' + esc(latestRec.tag) + '">' + esc(latestRec.tag) + '</span>' : "") + '<span class="rec">記録 ' + it.records.length + '件</span>' : "記録なし")
         + '</div></div></div>';
     }
-    h += '<button class="add-btn" data-add-item="' + esc(cat.id) + '">＋ 項目を追加</button>';
+    if(!collapsed) h += '<button class="add-btn" data-add-item="' + esc(cat.id) + '">＋ 項目を追加</button>';
   });
   wrap.innerHTML = h;
   wrap.querySelectorAll("input[data-item-check]").forEach(cb => {
@@ -663,6 +755,15 @@ function renderList(){
   });
   wrap.querySelectorAll("[data-cat-menu]").forEach(b => {
     b.addEventListener("click", () => categoryMenu(b.getAttribute("data-cat-menu")));
+  });
+  wrap.querySelectorAll("[data-cat-head]").forEach(hd => {
+    hd.addEventListener("click", e => {
+      if(e.target.closest("[data-cat-menu]")) return;
+      const cid = hd.getAttribute("data-cat-head");
+      if(!state.collapsed) state.collapsed = {};
+      state.collapsed[cid] = !state.collapsed[cid];
+      save(); renderList();
+    });
   });
 }
 
@@ -757,7 +858,13 @@ $("addRecordBtn").addEventListener("click", () => {
   const it = findItem(currentItemId); if(!it) return;
   const text = $("recText").value.trim();
   if(!text && !currentTag){ alert("メモを入力してください"); return; }
-  it.records.push({ id: uid(), date: $("recDate").value || todayStr(), tag: currentTag, text });
+  const recDate = $("recDate").value || todayStr();
+  it.records.push({ id: uid(), date: recDate, tag: currentTag, text });
+  if(currentTag === "一人でできた" && !it.done){
+    if(confirm("「一人でできた」の記録ですね。この項目を「覚えた」にしますか？")){
+      it.done = true; it.doneDate = recDate;
+    }
+  }
   save(); $("recText").value = ""; currentTag = "";
   document.querySelectorAll("#tagChips .chip").forEach(x => x.classList.remove("on"));
   renderItemSheet(); renderList();
@@ -811,7 +918,10 @@ $("textSheetSaveBtn").addEventListener("click", () => {
 $("addCategoryBtn").addEventListener("click", () => {
   openTextSheet("カテゴリーを追加", "", text => {
     if(!text.trim()) return;
-    state.categories.push({ id: uid(), name: text.trim() });
+    const nc = { id: uid(), name: text.trim() };
+    state.categories.push(nc);
+    if(!state.collapsed) state.collapsed = {};
+    state.collapsed[nc.id] = false;
     save(); renderList();
   });
 });
@@ -879,6 +989,16 @@ function openMeeting(id){
   $("mGoals").innerHTML = (m && m.goals && m.goals.length ? m.goals : [{ text:"" }]).map(g => goalRowHtml(g.text, g.id)).join("");
   bindGoalButtons();
   $("deleteMeetingBtn").classList.toggle("hidden", !m);
+  const hasPrep = !!(m && m.prep && (m.prep.did || m.prep.issue || m.prep.challenge || m.prep.ask));
+  $("mPrepView").classList.toggle("hidden", !hasPrep);
+  if(hasPrep){
+    $("mPrepDid").textContent = m.prep.did || "（未記入）";
+    $("mPrepIssue").textContent = m.prep.issue || "（未記入）";
+    $("mPrepChallenge").textContent = m.prep.challenge || "（未記入）";
+    $("mPrepAsk").textContent = m.prep.ask || "（未記入）";
+  }
+  $("mPrivateWrap").classList.add("hidden");
+  $("showPrivateBtn").classList.remove("hidden");
   openSheet("meetingSheet");
 }
 $("addMeetingBtn").addEventListener("click", () => openMeeting(null));
@@ -903,11 +1023,21 @@ $("saveMeetingBtn").addEventListener("click", () => {
     privateMemo: $("mPrivate").value.trim(),
     nextDate: $("mNextDate").value || ""
   };
-  if(old){ state.meetings = state.meetings.map(x => x.id === old.id ? rec : x); }
-  else state.meetings.push(rec);
+  if(old){
+    rec.prep = old.prep;
+    state.meetings = state.meetings.map(x => x.id === old.id ? rec : x);
+  } else {
+    rec.prep = { did: state.prep.did, issue: state.prep.issue, challenge: state.prep.challenge, ask: state.prep.ask };
+    state.meetings.push(rec);
+    state.prep = { did:"", issue:"", challenge:"", ask:"" };
+  }
   const newest = latestMeeting();
   if(rec.nextDate && newest && newest.id === rec.id) state.nextMeetingDate = rec.nextDate;
   save(); closeSheet("meetingSheet"); renderMeetingTab(); renderList();
+});
+$("showPrivateBtn").addEventListener("click", () => {
+  $("mPrivateWrap").classList.remove("hidden");
+  $("showPrivateBtn").classList.add("hidden");
 });
 $("deleteMeetingBtn").addEventListener("click", () => {
   if(!editingMeetingId) return;
@@ -918,7 +1048,7 @@ $("deleteMeetingBtn").addEventListener("click", () => {
 
 /* ---------- まとめ画面 ---------- */
 $("openSummaryBtn").addEventListener("click", () => {
-  const last = latestMeeting();
+  const last = prevMeeting();
   const since = last ? last.date : "";
   const learned = state.items.filter(i => i.done && i.doneDate && (!since || i.doneDate > since));
   const total = state.items.length, done = state.items.filter(i => i.done).length;
@@ -935,7 +1065,8 @@ $("openSummaryBtn").addEventListener("click", () => {
     h += '<div style="margin-bottom:8px;"><div class="row-flex"><span>' + esc(cat.name) + '</span><span class="fix muted">' + d + '/' + items.length + '</span></div>'
       + '<div class="mini-bar" style="margin:4px 0 0;"><i style="width:' + (items.length ? d/items.length*100 : 0) + '%"></i></div></div>';
   }
-  const p = state.prep;
+  const todayRec = state.meetings.find(m => m.date === todayStr());
+  const p = (todayRec && todayRec.prep) ? todayRec.prep : state.prep;
   h += '<h3>準備メモ</h3>'
     + '<div><b>① できたこと・成長</b></div><div class="kv">' + esc(p.did || "（未記入）") + '</div>'
     + '<div style="margin-top:8px;"><b>② うまくいかなかったこと・課題</b></div><div class="kv">' + esc(p.issue || "（未記入）") + '</div>'
@@ -1005,9 +1136,10 @@ function renderPlan(){
     items.forEach((it, idx) => {
       h += '<div class="list-row"><input type="checkbox" data-plan="' + esc(ph.key + ":" + it.id) + '"' + (it.done ? " checked" : "") + '>'
         + '<div class="grow"><div class="' + (it.done ? "done-txt" : "") + '">' + esc(it.text) + '</div>'
-        + '<textarea class="memo-small" data-plan-memo="' + esc(ph.key + ":" + it.id) + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea></div></div>';
+        + '<textarea class="memo-small" data-plan-memo="' + esc(ph.key + ":" + it.id) + '" placeholder="メモ（任意）">' + esc(it.memo || "") + '</textarea>'
+        + '<div class="row-flex" style="margin-top:6px;"><button class="btn sub fix" data-plan-edit="' + esc(ph.key + ":" + it.id) + '">文言を編集</button><button class="btn danger fix" data-plan-del="' + esc(ph.key + ":" + it.id) + '">削除</button></div></div></div>';
     });
-    h += '</div>';
+    h += '<button class="add-btn" data-plan-add="' + esc(ph.key) + '">＋ 項目を追加</button></div>';
   }
   $("planList").innerHTML = h;
   $("planList").querySelectorAll("input[data-plan]").forEach(cb => {
@@ -1022,6 +1154,34 @@ function renderPlan(){
       const [key, id] = ta.getAttribute("data-plan-memo").split(":");
       const it = (state.plan[key] || []).find(x => x.id === id);
       if(it){ it.memo = ta.value; save(); }
+    });
+  });
+  $("planList").querySelectorAll("[data-plan-edit]").forEach(b => {
+    b.addEventListener("click", () => {
+      const [key, id] = b.getAttribute("data-plan-edit").split(":");
+      const it = (state.plan[key] || []).find(x => x.id === id); if(!it) return;
+      openTextSheet("項目を編集", it.text, text => {
+        if(text.trim()){ it.text = text.trim(); save(); renderPlan(); }
+      });
+    });
+  });
+  $("planList").querySelectorAll("[data-plan-del]").forEach(b => {
+    b.addEventListener("click", () => {
+      const [key, id] = b.getAttribute("data-plan-del").split(":");
+      if(!confirm("この項目を削除しますか？")) return;
+      state.plan[key] = (state.plan[key] || []).filter(x => x.id !== id);
+      save(); renderPlan();
+    });
+  });
+  $("planList").querySelectorAll("[data-plan-add]").forEach(b => {
+    b.addEventListener("click", () => {
+      const key = b.getAttribute("data-plan-add");
+      openTextSheet("項目を追加", "", text => {
+        if(!text.trim()) return;
+        if(!Array.isArray(state.plan[key])) state.plan[key] = [];
+        state.plan[key].push({ id: uid(), text: text.trim(), done:false, memo:"" });
+        save(); renderPlan();
+      });
     });
   });
 }
@@ -1041,15 +1201,23 @@ document.querySelectorAll("#tabNav button").forEach(b => {
 });
 
 /* ---------- バックアップ ---------- */
+function markExported(){ state.lastExportDate = todayStr(); save(); renderBackupInfo(); }
 $("exportBtn").addEventListener("click", () => {
   const data = JSON.stringify({ app:"daiko-note", version:1, exportedAt: todayStr(), state }, null, 2);
-  const blob = new Blob([data], { type:"application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "daiko-note-backup-" + todayStr().replace(/-/g, "") + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const filename = "daiko-note-backup-" + todayStr().replace(/-/g, "") + ".json";
+  const file = new File([data], filename, { type:"application/json" });
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    navigator.share({ files: [file] }).then(markExported).catch(() => {});
+  } else {
+    const blob = new Blob([data], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    markExported();
+  }
 });
 $("importBtn").addEventListener("click", () => $("importFile").click());
 $("importFile").addEventListener("change", e => {
@@ -1062,6 +1230,7 @@ $("importFile").addEventListener("change", e => {
       if(!st || !Array.isArray(st.categories) || !Array.isArray(st.items)) throw new Error("bad format");
       if(!confirm("今のデータを、バックアップの内容で上書きしますか？")){ e.target.value = ""; return; }
       state = normalizeState(st);
+      migrateSeedTexts(state);
       save();
       renderList(); renderMeetingTab(); renderConsults(); renderPlan();
       alert("読み込みました");
@@ -1072,6 +1241,12 @@ $("importFile").addEventListener("change", e => {
 });
 
 /* ---------- 初期化 ---------- */
+try{
+  if(navigator.storage && navigator.storage.persist){
+    const pr = navigator.storage.persist();
+    if(pr && pr.catch) pr.catch(() => {});
+  }
+}catch(e){}
 save();
 renderList(); renderMeetingTab(); renderConsults(); renderPlan();
 </script>
